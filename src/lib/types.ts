@@ -1,0 +1,32 @@
+export type TxType = 'income' | 'expense' | 'investment' | 'transfer';
+export type User = { id: number; name: string; email: string; verified: boolean };
+export type Method = { id: number; paymentMethodId: number; name: string; type: 'cash' | 'bank' | 'wallet'; balance: number };
+export type Topic = { id: number; name: string; type: string };
+export type Options = { topics: Topic[]; paymentMethods: Method[] };
+export type TxRow = {
+  id: number; date: string; description: string | null; paymentMethod: string;
+  category: string; type: TxType; amount: number; editable: boolean;
+};
+export type TxList = {
+  data: TxRow[];
+  meta: { page: number; total: number; hasMore: boolean };
+  summary: { income: number; expense: number; net: number };
+  categories: { name: string; total: number }[];
+};
+export type TxDetail = {
+  id: number; type: TxType; amount: number; date: string; method: number | null;
+  topic: number; description: string | null; editable: boolean;
+};
+export type Dashboard = {
+  netWorth: number; monthlyIncome: number; monthlyExpenses: number;
+  incomeChange: number; expenseChange: number; incomePercent: number; expensePercent: number;
+  paymentMethods: Method[];
+  transactions: { id: number; type: TxType; amount: number; date: string; topic: string; paymentMethod: string; description: string }[];
+  chart: { categories: string[]; income: number[]; expense: number[] };
+  categoryChart: { name: string; y: number }[];
+  savingsChart: { months: string[]; data: number[] };
+};
+export type ExceededBudget = {
+  category: string; period: string; window: string; limit: number; spent: number;
+  amount: number; total_after: number; over_by: number;
+};
