@@ -4,17 +4,26 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { Screen } from '@/components/ui/Screen';
+import { ErrorState } from '@/components/ui/States';
 import { AuthProvider, useAuth } from '@/features/auth/AuthContext';
 import { useTheme } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
 
 function Routes() {
-  const { user, ready } = useAuth();
+  const { user, ready, offline, retry } = useAuth();
   const [fonts] = useFonts({ Geist_400Regular, Geist_500Medium, Geist_600SemiBold, Geist_700Bold });
 
   useEffect(() => { if (ready && fonts) SplashScreen.hideAsync(); }, [ready, fonts]);
   if (!ready || !fonts) return null;
+  if (offline) {
+    return (
+      <Screen title="NetMate">
+        <ErrorState message="Cannot reach the server. Check your connection and try again." onRetry={retry} />
+      </Screen>
+    );
+  }
 
   return (
     <Stack screenOptions={{ headerShown: false }}>

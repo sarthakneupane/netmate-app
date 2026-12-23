@@ -1,12 +1,15 @@
 // src/features/auth/AuthContext.tsx
 import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from 'react';
-import { api, setToken, setUnauthorizedHandler } from '@/lib/api';
+import { api, ApiError, setToken, setUnauthorizedHandler } from '@/lib/api';
 import { storage } from '@/lib/storage';
 import type { User } from '@/lib/types';
 
 type Register = { name: string; email: string; password: string; password_confirmation: string };
 type Auth = {
   user: User | null; ready: boolean;
+  /** A saved sign-in exists but the server could not be reached to confirm it. */
+  offline: boolean;
+  retry: () => Promise<void>;
   login: (email: string, password: string) => Promise<void>;
   register: (fields: Register) => Promise<void>;
   logout: () => Promise<void>;
@@ -19,6 +22,7 @@ export const useAuth = () => useContext(Ctx);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [ready, setReady] = useState(false);
+  const [offline, setOffline] = useState(false);
 
   const clear = useCallback(async () => {
     setToken(null);
@@ -31,18 +35,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(user);
   }, []);
 
+  const retry = useCallback(async () => {
+    try {
+      await reload();
+      setOffline(false);
+    } catch (e) {
+      // 401 means the saved token is no longer valid; anything else is worth retrying.
+      setOffline((e as ApiError).status !== 401);
+    }
+  }, [reload]);
+
   useEffect(() => {
     setUnauthorizedHandler(() => { clear(); });
     (async () => {
       const saved = await storage.get();
       if (saved) {
         setToken(saved);
-        // A network failure keeps the saved token for the next start.
-        await reload().catch(() => {});
+        await retry();
       }
       setReady(true);
     })();
-  }, [clear, reload]);
+  }, [clear, retry]);
 
   const sign = useCallback(async (path: string, body: unknown) => {
     const res = await api<{ token: string; user: User }>(path, { method: 'POST', body });
@@ -52,7 +65,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value: Auth = {
-    user, ready, reload,
+    user, ready, offline, retry, reload,
     login: (email, password) => sign('/auth/login', { email, password }),
     register: (fields) => sign('/auth/register', fields),
     logout: async () => {
