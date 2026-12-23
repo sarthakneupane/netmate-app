@@ -1,6 +1,6 @@
 // src/app/(app)/(tabs)/_layout.tsx
 import { router } from 'expo-router';
-import { Tabs } from 'expo-router/js-tabs';
+import { BottomTabBarProps, Tabs } from 'expo-router/js-tabs';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, IconName } from '@/components/ui/Icon';
@@ -14,15 +14,15 @@ const TABS: Record<string, { label: string; icon: NonNullable<IconName> }> = {
   more: { label: 'More', icon: 'menu' },
 };
 
-function TabBar({ state, navigation }: any) {
+function TabBar({ state, navigateToTab }: BottomTabBarProps) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
-  const items = state.routes.map((route: { key: string; name: string }, i: number) => {
+  const items = state.routes.map((route, i) => {
     const tab = TABS[route.name];
     const active = state.index === i;
     const color = active ? c.text : c.muted;
     return (
-      <Pressable key={route.key} accessibilityRole="tab" accessibilityState={{ selected: active }} onPress={() => navigation.navigate(route.name)} style={{ flex: 1, alignItems: 'center', gap: 2, minHeight: 48, justifyContent: 'center' }}>
+      <Pressable key={route.key} accessibilityRole="tab" accessibilityState={{ selected: active }} onPress={() => navigateToTab(route.key)} style={{ flex: 1, alignItems: 'center', gap: 2, minHeight: 48, justifyContent: 'center' }}>
         <Icon name={tab.icon} color={color} />
         <Text variant="caption" color={color}>{tab.label}</Text>
       </Pressable>
