@@ -2,8 +2,11 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { ApiError } from './api';
 
-/** Loads on focus and when deps change; the latest request wins. */
-export function useApi<T>(load: () => Promise<T>, deps: unknown[]) {
+/**
+ * Loads on focus and whenever `load` changes; the latest request wins.
+ * `load` must be stable: define it outside the component or wrap it in useCallback.
+ */
+export function useApi<T>(load: () => Promise<T>) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const [loading, setLoading] = useState(true);
@@ -20,8 +23,7 @@ export function useApi<T>(load: () => Promise<T>, deps: unknown[]) {
     } finally {
       if (mine === seq.current) { setLoading(false); setRefreshing(false); }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps);
+  }, [load]);
 
   useFocusEffect(useCallback(() => { run(); }, [run]));
 

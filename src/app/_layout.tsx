@@ -1,18 +1,37 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
+// src/app/_layout.tsx
+import { Geist_400Regular, Geist_500Medium, Geist_600SemiBold, Geist_700Bold, useFonts } from '@expo-google-fonts/geist';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
-
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { useEffect } from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { AuthProvider, useAuth } from '@/features/auth/AuthContext';
+import { useTheme } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+function Routes() {
+  const { user, ready } = useAuth();
+  const [fonts] = useFonts({ Geist_400Regular, Geist_500Medium, Geist_600SemiBold, Geist_700Bold });
+
+  useEffect(() => { if (ready && fonts) SplashScreen.hideAsync(); }, [ready, fonts]);
+  if (!ready || !fonts) return null;
+
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Protected guard={!user}><Stack.Screen name="(auth)" /></Stack.Protected>
+      <Stack.Protected guard={!!user && !user.verified}><Stack.Screen name="verify-email" /></Stack.Protected>
+      <Stack.Protected guard={!!user?.verified}><Stack.Screen name="(app)" /></Stack.Protected>
+    </Stack>
+  );
+}
+
+export default function RootLayout() {
+  const { dark } = useTheme();
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <ThemeProvider value={dark ? DarkTheme : DefaultTheme}>
+        <AuthProvider><Routes /></AuthProvider>
+      </ThemeProvider>
+    </GestureHandlerRootView>
   );
 }

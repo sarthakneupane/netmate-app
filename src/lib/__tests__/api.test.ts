@@ -6,29 +6,29 @@ const reply = (status: number, body: unknown) =>
 afterEach(() => setToken(null));
 
 it('sends the token and JSON body', async () => {
-  global.fetch = reply(200, { ok: 1 }) as any;
+  globalThis.fetch = reply(200, { ok: 1 }) as any;
   setToken('abc');
   await api('/x', { method: 'POST', body: { a: 1 } });
-  const [, init] = (global.fetch as jest.Mock).mock.calls[0];
+  const [, init] = (globalThis.fetch as jest.Mock).mock.calls[0];
   expect(init.headers.Authorization).toBe('Bearer abc');
   expect(init.body).toBe('{"a":1}');
 });
 
 it('throws field errors on 422', async () => {
-  global.fetch = reply(422, { message: 'Bad', errors: { email: ['Taken'] } }) as any;
+  globalThis.fetch = reply(422, { message: 'Bad', errors: { email: ['Taken'] } }) as any;
   await expect(api('/x')).rejects.toMatchObject({ status: 422, errors: { email: 'Taken' } });
 });
 
 it('signs out on 401 when a token was sent', async () => {
   const onOut = jest.fn();
   setUnauthorizedHandler(onOut);
-  global.fetch = reply(401, {}) as any;
+  globalThis.fetch = reply(401, {}) as any;
   setToken('abc');
   await expect(api('/x')).rejects.toBeInstanceOf(ApiError);
   expect(onOut).toHaveBeenCalled();
 });
 
 it('reports a network failure as status 0', async () => {
-  global.fetch = jest.fn().mockRejectedValue(new TypeError('offline')) as any;
+  globalThis.fetch = jest.fn().mockRejectedValue(new TypeError('offline')) as any;
   await expect(api('/x')).rejects.toMatchObject({ status: 0 });
 });
