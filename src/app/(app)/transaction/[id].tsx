@@ -9,6 +9,7 @@ import { ErrorState, Loading } from '@/components/ui/States';
 import { Text } from '@/components/ui/Text';
 import { confirmDelete } from '@/features/transactions/remove';
 import { api, ApiError } from '@/lib/api';
+import { close } from '@/lib/close';
 import { prettyDate, signedMoney } from '@/lib/format';
 import type { Options, TxDetail } from '@/lib/types';
 import { useApi } from '@/lib/useApi';
@@ -37,7 +38,7 @@ export default function Detail() {
     confirmDelete(async () => {
       try {
         await api(`/transactions/${id}`, { method: 'DELETE' });
-        router.back();
+        close();
       } catch (e) {
         setFailure((e as ApiError).message);
       }
