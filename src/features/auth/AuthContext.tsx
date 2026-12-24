@@ -16,7 +16,7 @@ type Auth = {
   register: (fields: Register, remember: boolean) => Promise<void>;
   logout: () => Promise<void>;
   reload: () => Promise<void>;
-  fingerprint: { available: boolean; enabled: boolean; locked: boolean; enable: (on: boolean) => Promise<void>; unlock: () => Promise<void> };
+  fingerprint: { available: boolean; enabled: boolean; locked: boolean; asks: boolean; enable: (on: boolean) => Promise<void>; unlock: () => Promise<void> };
 };
 
 const Ctx = createContext<Auth>(null as unknown as Auth);
@@ -65,7 +65,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     })();
   }, [clear, retry, restore]);
 
-  const { locked, release } = fingerprint;
+  const { locked, release, enabled, signOut } = fingerprint;
   const sign = useCallback(async (path: string, body: unknown, remember: boolean) => {
     const res = await api<{ token: string; user: User }>(path, { method: 'POST', body });
     if (locked) {
@@ -86,6 +86,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     login: (email, password, remember) => sign('/auth/login', { email, password }, remember),
     register: (fields, remember) => sign('/auth/register', fields, remember),
     logout: async () => {
+      // With App Lock on, a saved sign-in is kept for the fingerprint button instead of being ended.
+      if (enabled && (await storage.get())) return signOut();
       await api('/auth/logout', { method: 'POST' }).catch(() => {});
       await clear();
     },

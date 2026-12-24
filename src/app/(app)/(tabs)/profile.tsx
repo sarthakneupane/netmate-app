@@ -98,7 +98,7 @@ export default function Profile() {
           : sheet.data === 'password' ? <PasswordForm key={sheet.run} onDone={sheet.hide} />
           : methods.map((m) => <Button key={m.id} title={`${m.name} (${money(m.balance)})`} variant={account?.id === m.id ? 'primary' : 'secondary'} onPress={() => choose(m)} />)}
       </Sheet>
-      <ConfirmDialog visible={leaving} title="Log out of NetMate?" message="You can sign back in anytime with your account." confirmLabel="Log out" onConfirm={logout} onCancel={() => setLeaving(false)} />
+      <ConfirmDialog visible={leaving} title="Log out of NetMate?" message={fingerprint.enabled ? 'You can sign back in with your fingerprint.' : 'You can sign back in anytime with your account.'} confirmLabel="Log out" onConfirm={() => { setLeaving(false); logout(); }} onCancel={() => setLeaving(false)} />
     </>
   );
 }

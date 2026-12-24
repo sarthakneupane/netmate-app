@@ -36,7 +36,7 @@ export function MoreSheet({ onClose }: { onClose: () => void }) {
   );
 
   if (confirming) {
-    return <ConfirmDialog visible title="Log out of NetMate?" message="You can sign back in anytime with your account." confirmLabel="Log out" onConfirm={logout} onCancel={onClose} />;
+    return <ConfirmDialog visible title="Log out of NetMate?" message={fingerprint.enabled ? 'You can sign back in with your fingerprint.' : 'You can sign back in anytime with your account.'} confirmLabel="Log out" onConfirm={logout} onCancel={onClose} />;
   }
 
   return (

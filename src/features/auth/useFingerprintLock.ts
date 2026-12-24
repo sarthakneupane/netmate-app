@@ -13,7 +13,8 @@ const AWAY_MS = 60_000;
 export function useFingerprintLock() {
   const [enabled, setEnabled] = useState(false);
   const [available, setAvailable] = useState(false);
-  const [locked, setLocked] = useState(false);
+  // 'ask' prompts for the fingerprint straight away; 'wait' stays put until the button is pressed.
+  const [lock, setLock] = useState<'ask' | 'wait' | null>(null);
   const leftAt = useRef<number | null>(null);
 
   /** Call once at startup, before showing anything, with whether a sign-in is saved. */
@@ -22,7 +23,7 @@ export function useFingerprintLock() {
     setAvailable(possible);
     // Stays on if the fingerprint was removed since: the phone's PIN still unlocks it.
     setEnabled(saved === 'on');
-    setLocked(signedIn && saved === 'on');
+    setLock(signedIn && saved === 'on' ? 'ask' : null);
   }, []);
 
   useEffect(() => {
@@ -30,7 +31,7 @@ export function useFingerprintLock() {
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'background') leftAt.current = Date.now();
       else if (state === 'active' && leftAt.current !== null) {
-        if (Date.now() - leftAt.current >= AWAY_MS) setLocked(true);
+        if (Date.now() - leftAt.current >= AWAY_MS) setLock((l) => l ?? 'ask');
         leftAt.current = null;
       }
     });
@@ -38,7 +39,7 @@ export function useFingerprintLock() {
   }, [enabled]);
 
   const unlock = useCallback(async () => {
-    if (await authenticate('Unlock NetMate')) setLocked(false);
+    if (await authenticate('Unlock NetMate')) setLock(null);
   }, []);
 
   /** Asks for the fingerprint first, so it cannot be turned on by someone who could not unlock it. */
@@ -49,13 +50,16 @@ export function useFingerprintLock() {
   }, []);
 
   /** Lifts the lock without a fingerprint, after a password sign-in. */
-  const release = useCallback(() => setLocked(false), []);
+  const release = useCallback(() => setLock(null), []);
+
+  /** What logging out does while App Lock is on: the sign-in stays, behind the fingerprint. */
+  const signOut = useCallback(() => setLock('wait'), []);
 
   const reset = useCallback(async () => {
     setEnabled(false);
-    setLocked(false);
+    setLock(null);
     await lockStorage.set(null);
   }, []);
 
-  return { enabled, available, locked, restore, unlock, enable, reset, release };
+  return { enabled, available, locked: lock !== null, asks: lock === 'ask', restore, unlock, enable, reset, release, signOut };
 }

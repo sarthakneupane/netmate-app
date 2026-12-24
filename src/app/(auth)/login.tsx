@@ -25,10 +25,10 @@ export default function Login() {
   const [remember, setRemember] = useState(true);
   const [error, setError] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
-  const { locked, unlock, available } = fingerprint;
+  const { locked, asks, unlock, available } = fingerprint;
 
-  // A locked app asks straight away; the button is for trying again after cancelling.
-  useEffect(() => { if (locked) unlock(); }, [locked, unlock]);
+  // A locked app asks straight away; after logging out it waits for the button.
+  useEffect(() => { if (asks) unlock(); }, [asks, unlock]);
 
   const submit = async () => {
     setBusy(true);
@@ -61,8 +61,8 @@ export default function Login() {
               <Text variant="subheading">NetMate</Text>
             </View>
             <View style={{ gap: space.xs }}>
-              <Text variant="display">{locked ? 'App locked' : 'Welcome back'}</Text>
-              <Text color={c.secondary}>{locked ? 'Use your fingerprint, or sign in again.' : 'Sign in to track your net worth, expenses, and goals.'}</Text>
+              <Text variant="display">Welcome back</Text>
+              <Text color={c.secondary}>{locked ? 'Use your fingerprint, or sign in with your password.' : 'Sign in to track your net worth, expenses, and goals.'}</Text>
             </View>
           </View>
         }>
