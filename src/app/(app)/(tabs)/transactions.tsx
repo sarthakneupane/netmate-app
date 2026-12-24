@@ -9,7 +9,7 @@ import { SectionHeader } from '@/components/ui/SectionHeader';
 import { SheetScreen } from '@/components/ui/SheetScreen';
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States';
 import { Text } from '@/components/ui/Text';
-import { FilterSheet, Filters } from '@/features/transactions/FilterSheet';
+import { FilterSheet, Filters, thisMonth } from '@/features/transactions/FilterSheet';
 import { TransactionRow } from '@/features/transactions/TransactionRow';
 import { useEntrySheets } from '@/features/transactions/EntrySheets';
 import { api, ApiError } from '@/lib/api';
@@ -30,7 +30,7 @@ const loadOptions = () => api<Options>('/options');
 export default function Transactions() {
   const { c } = useTheme();
   const sheets = useEntrySheets();
-  const [filters, setFilters] = useState<Filters>({});
+  const [filters, setFilters] = useState<Filters>(thisMonth);
   const [pages, setPages] = useState(1);
   const [filtering, setFiltering] = useState(false);
   const [filterRun, setFilterRun] = useState(0);
@@ -59,7 +59,9 @@ export default function Transactions() {
     }
   };
 
-  const active = Object.values(filters).filter(Boolean).length;
+  const month = thisMonth();
+  const range = !filters.from_date ? 'All time' : filters.from_date === month.from_date && filters.to_date === month.to_date ? 'This month' : 'Selected dates';
+  const narrowed = !!(filters.type || filters.topic);
   const summary = list.data?.summary;
   const category = options.data?.topics.find((t) => t.id === filters.topic)?.name;
   const change = (next: Filters) => { setFilters(next); setPages(1); };
@@ -87,7 +89,7 @@ export default function Transactions() {
             <ExportHeader title="Transactions" subtitle="Record and review income & expenses" path={`/transactions/export?${query(filters)}`} file="transactions" />
             <View style={{ gap: space.md }}>
               <View style={{ gap: space.xs }}>
-                <Text variant="caption" color={c.secondary}>Net Balance{active ? ' (Filtered)' : ''}</Text>
+                <Text variant="caption" color={c.secondary}>Net Balance · {range}{narrowed ? ' (Filtered)' : ''}</Text>
                 <Text variant="display" adjustsFontSizeToFit numberOfLines={1}>{summary ? money(summary.net) : '—'}</Text>
               </View>
               <View style={{ flexDirection: 'row', gap: space.md }}>
@@ -119,7 +121,7 @@ export default function Transactions() {
           list.loading ? <Loading /> : <ErrorState message={list.error?.message ?? ''} onRetry={list.refresh} />
         ) : (
           <View style={{ gap: space.sm }}>
-            {list.data.data.length === 0 ? <EmptyState title="No transactions" hint={active ? 'Try clearing the filters.' : 'Record one with Add Entry.'} /> : null}
+            {list.data.data.length === 0 ? <EmptyState title="No transactions" hint={narrowed || range !== 'This month' ? 'Try other filters.' : 'Nothing this month yet. Choose All time under Filters to see earlier ones.'} /> : null}
             {list.data.data.map((item) => (
               <TransactionRow
                 key={item.id}

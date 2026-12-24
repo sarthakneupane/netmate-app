@@ -84,7 +84,7 @@ export default function Home() {
         </>
       }>
       <SectionHeader title="Operations" action="View All" onPress={() => router.navigate('/transactions')} />
-      {days.length === 0 ? <EmptyState title="No transactions yet" /> : null}
+      {days.length === 0 ? <EmptyState title="No transactions this month" /> : null}
       {days.map((day) => (
         <View key={day} style={{ gap: space.sm }}>
           <Text variant="caption" color={c.secondary}>{day}</Text>
