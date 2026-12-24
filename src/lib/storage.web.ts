@@ -1,9 +1,11 @@
-const KEY = 'netmate.token';
-
-export const storage = {
-  get: async () => globalThis.localStorage?.getItem(KEY) ?? null,
+const item = (key: string) => ({
+  get: async () => globalThis.localStorage?.getItem(key) ?? null,
   set: async (v: string | null) => {
-    if (v) globalThis.localStorage?.setItem(KEY, v);
-    else globalThis.localStorage?.removeItem(KEY);
+    if (v) globalThis.localStorage?.setItem(key, v);
+    else globalThis.localStorage?.removeItem(key);
   },
-};
+});
+
+export const storage = item('netmate.token');
+export const themeStorage = item('netmate.theme');
+export const lockStorage = item('netmate.fingerprint');

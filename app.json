@@ -43,6 +43,12 @@
             "usesCleartextTraffic": true
           }
         }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Allow NetMate to use Face ID to unlock the app."
+        }
       ]
     ],
     "experiments": {

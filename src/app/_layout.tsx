@@ -5,6 +5,7 @@ import { RedHatMono_500Medium } from '@expo-google-fonts/red-hat-mono';
 import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
@@ -12,16 +13,18 @@ import { Screen } from '@/components/ui/Screen';
 import { ErrorState } from '@/components/ui/States';
 import { ToastHost } from '@/components/ui/ToastHost';
 import { AuthProvider, useAuth } from '@/features/auth/AuthContext';
+import { LockScreen } from '@/features/auth/LockScreen';
 import { useTheme } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
 
 function Routes() {
-  const { user, ready, offline, retry } = useAuth();
+  const { user, ready, offline, retry, fingerprint } = useAuth();
   const [fonts] = useFonts({ Alata_400Regular, InstrumentSans_400Regular, InstrumentSans_600SemiBold, RedHatMono_500Medium });
 
   useEffect(() => { if (ready && fonts) SplashScreen.hideAsync(); }, [ready, fonts]);
   if (!ready || !fonts) return null;
+  if (fingerprint.locked) return <LockScreen />;
   if (offline) {
     return (
       <Screen title="NetMate">
@@ -47,6 +50,7 @@ export default function RootLayout() {
         <ThemeProvider value={dark ? DarkTheme : DefaultTheme}>
           <AuthProvider><Routes /></AuthProvider>
           <ToastHost />
+          <StatusBar style={dark ? 'light' : 'dark'} />
         </ThemeProvider>
       </KeyboardProvider>
     </GestureHandlerRootView>

@@ -3,6 +3,7 @@ import { createContext, ReactNode, useCallback, useContext, useEffect, useState 
 import { api, ApiError, setToken, setUnauthorizedHandler } from '@/lib/api';
 import { storage } from '@/lib/storage';
 import type { User } from '@/lib/types';
+import { useFingerprintLock } from './useFingerprintLock';
 
 type Register = { name: string; email: string; password: string; password_confirmation: string };
 type Auth = {
@@ -14,6 +15,7 @@ type Auth = {
   register: (fields: Register) => Promise<void>;
   logout: () => Promise<void>;
   reload: () => Promise<void>;
+  fingerprint: { available: boolean; enabled: boolean; locked: boolean; enable: (on: boolean) => Promise<void>; unlock: () => Promise<void> };
 };
 
 const Ctx = createContext<Auth>(null as unknown as Auth);
@@ -24,11 +26,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [offline, setOffline] = useState(false);
 
+  const { restore, reset, ...fingerprint } = useFingerprintLock();
+
   const clear = useCallback(async () => {
+    // The next account must sign in with its password and opt in for itself.
+    await reset();
     setToken(null);
     setUser(null);
     await storage.set(null);
-  }, []);
+  }, [reset]);
 
   const reload = useCallback(async () => {
     const { user } = await api<{ user: User }>('/auth/me');
@@ -49,13 +55,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUnauthorizedHandler(() => { clear(); });
     (async () => {
       const saved = await storage.get();
+      await restore(!!saved);
       if (saved) {
         setToken(saved);
         await retry();
       }
       setReady(true);
     })();
-  }, [clear, retry]);
+  }, [clear, retry, restore]);
 
   const sign = useCallback(async (path: string, body: unknown) => {
     const res = await api<{ token: string; user: User }>(path, { method: 'POST', body });
@@ -65,7 +72,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value: Auth = {
-    user, ready, offline, retry, reload,
+    user, ready, offline, retry, reload, fingerprint,
     login: (email, password) => sign('/auth/login', { email, password }),
     register: (fields) => sign('/auth/register', fields),
     logout: async () => {

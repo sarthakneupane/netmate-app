@@ -1,4 +1,5 @@
 import { useColorScheme } from 'react-native';
+import { useSchemePreference } from './preference';
 
 const light = {
   background: '#ffffff', card: '#ffffff', sheet: '#f6f6f8', elevated: '#efeff2', track: '#e5e5ea',
@@ -37,6 +38,7 @@ export const space = { xs: 4, sm: 8, md: 12, lg: 16, page: 20, xl: 24 } as const
 export const radius = { sm: 8, md: 14, lg: 16, xl: 28, full: 999 } as const;
 
 export function useTheme() {
-  const isDark = useColorScheme() === 'dark';
+  const system = useColorScheme();
+  const isDark = (useSchemePreference() ?? system) === 'dark';
   return { c: isDark ? dark : light, dark: isDark };
 }
