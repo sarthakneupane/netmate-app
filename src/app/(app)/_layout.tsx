@@ -10,8 +10,6 @@ export default function AppLayout() {
       <Stack screenOptions={{ headerStyle: { backgroundColor: c.background }, headerTintColor: c.text, contentStyle: { backgroundColor: c.background } }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="transaction-form" options={{ presentation: 'modal', title: 'Transaction' }} />
-        <Stack.Screen name="transaction/[id]" options={{ title: 'Details' }} />
-        <Stack.Screen name="debts" options={{ title: 'Debts' }} />
       </Stack>
     </EntrySheetsProvider>
   );

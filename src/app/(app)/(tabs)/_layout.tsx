@@ -37,10 +37,11 @@ function Dock({ state, navigateToTab }: BottomTabBarProps) {
   const [more, setMore] = useState(false);
   return (
     <View style={{ flexDirection: 'row', backgroundColor: c.dock, paddingHorizontal: 8, paddingTop: 8, paddingBottom: 8 + insets.bottom }}>
-      {state.routes.map((route, i) => (
+      {state.routes.map((route, i) => TABS[route.name] ? (
         <DockItem key={route.key} {...TABS[route.name]} active={!more && state.index === i} onPress={() => navigateToTab(route.key)} />
-      ))}
-      <DockItem label="More" icon="more_horiz" active={more} onPress={() => setMore(true)} />
+      ) : null)}
+      {/* Screens reached from More have no tab of their own. */}
+      <DockItem label="More" icon="more_horiz" active={more || !TABS[state.routes[state.index].name]} onPress={() => setMore(true)} />
       {more ? <MoreSheet onClose={() => setMore(false)} /> : null}
     </View>
   );
@@ -53,6 +54,9 @@ export default function TabsLayout() {
       <Tabs.Screen name="analytics" />
       <Tabs.Screen name="transactions" />
       <Tabs.Screen name="wallets" />
+      <Tabs.Screen name="debts" />
+      <Tabs.Screen name="goals" />
+      <Tabs.Screen name="profile" />
     </Tabs>
   );
 }

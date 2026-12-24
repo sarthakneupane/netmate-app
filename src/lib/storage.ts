@@ -8,3 +8,5 @@ const item = (key: string) => ({
 export const storage = item('netmate.token');
 export const themeStorage = item('netmate.theme');
 export const lockStorage = item('netmate.fingerprint');
+/** The account a new entry starts on. */
+export const accountStorage = item('netmate.account');

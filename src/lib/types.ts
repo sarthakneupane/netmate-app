@@ -42,3 +42,22 @@ export type Analytics = {
 };
 export type Wallet = Method & { details: string | null };
 export type Wallets = { methods: Wallet[]; available: { id: number; name: string; type: Method['type'] }[] };
+export type Debt = {
+  id: number; party: string; type: 'receivable' | 'payable' | 'bad_debt' | 'settled';
+  status: 'pending' | 'partial' | 'paid' | 'received' | 'overdue';
+  amount: number; remaining: number; dueDate: string; notes: string | null;
+};
+export type DebtData = { debts: Debt[]; summary: { receivable: number; payable: number; bad: number } };
+export type DebtPayment = { id: number; amount: number; date: string; method: string; notes: string | null };
+export type Budget = {
+  id: number; topic_id: number; category: string; period: 'daily' | 'weekly' | 'monthly' | 'yearly';
+  limit: number; spent: number; remaining: number; percent: number; status: 'ok' | 'warning' | 'over'; window: string;
+};
+export type SavingGoal = {
+  id: number; name: string; target: number; saved: number; remaining: number; percent: number;
+  status: 'active' | 'completed' | 'cancelled'; deadline: string; deadline_label: string; days_left: number;
+};
+export type Goals = {
+  budgets: Budget[]; savingsGoals: SavingGoal[]; topics: { id: number; name: string }[];
+  summary: { totalBudgeted: number; totalSpent: number; overBudgetCount: number; totalSaved: number; totalTarget: number; completedCount: number };
+};

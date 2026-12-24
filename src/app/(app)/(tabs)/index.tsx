@@ -96,7 +96,7 @@ export default function Home() {
               <Pressable
                 key={t.id}
                 accessibilityRole="button"
-                onPress={() => router.push(`/transaction/${t.id}`)}
+                onPress={() => sheets.details(t.id)}
                 style={({ pressed }) => [card, { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.md, opacity: pressed ? 0.7 : 1 }]}>
                 <View style={{ width: 40, height: 40, borderRadius: radius.full, backgroundColor: tone.bg, alignItems: 'center', justifyContent: 'center' }}>
                   <Icon name={style.icon} color={tone.fg} />

@@ -10,6 +10,7 @@ import { TextField } from '@/components/ui/TextField';
 import { api, ApiError } from '@/lib/api';
 import { notifyDataChanged } from '@/lib/dataChanged';
 import { isoDate } from '@/lib/format';
+import { accountStorage } from '@/lib/storage';
 import { toast } from '@/lib/toast';
 import type { ExceededBudget, Options, TxDetail, TxType } from '@/lib/types';
 import { space, useTheme } from '@/theme';
@@ -32,12 +33,15 @@ export function TransactionFields({ id, onDone }: { id?: string; onDone: () => v
 
   // Loaded once (not on focus) so coming back never overwrites typed values.
   useEffect(() => {
-    Promise.all([api<Options>('/options'), id ? api<TxDetail>(`/transactions/${id}`) : null])
-      .then(([o, t]) => {
+    Promise.all([api<Options>('/options'), id ? api<TxDetail>(`/transactions/${id}`) : null, accountStorage.get()])
+      .then(([o, t, saved]) => {
         setOptions(o);
         if (t) setForm({ type: t.type, amount: String(t.amount), method: t.method, topic: t.topic, date: t.date, description: t.description ?? '' });
-        // A new entry starts on the first method and category, as the web form does.
-        else setForm((f) => ({ ...f, method: f.method ?? o.paymentMethods[0]?.id ?? null, topic: f.topic ?? o.topics[0]?.id ?? null }));
+        // A new entry starts on the default account if one is chosen, else the first, as the web form does.
+        else {
+          const preferred = o.paymentMethods.find((m) => String(m.id) === saved) ?? o.paymentMethods[0];
+          setForm((f) => ({ ...f, method: f.method ?? preferred?.id ?? null, topic: f.topic ?? o.topics[0]?.id ?? null }));
+        }
       })
       .catch(setError);
   }, [id, attempt]);

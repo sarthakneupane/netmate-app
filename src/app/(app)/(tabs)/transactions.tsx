@@ -126,7 +126,7 @@ export default function Transactions() {
               <TransactionRow
                 key={item.id}
                 row={item}
-                onOpen={() => router.push(`/transaction/${item.id}`)}
+                onOpen={() => sheets.details(item.id)}
                 onEdit={() => router.push(`/transaction-form?id=${item.id}`)}
                 onDelete={() => setDeleting(item.id)}
               />
