@@ -1,6 +1,8 @@
 // transaction-form.tsx
+import Segmented from '@expo/ui/community/segmented-control';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
+import { View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { DateField } from '@/components/ui/DateField';
 import { Screen } from '@/components/ui/Screen';
@@ -12,14 +14,17 @@ import { BudgetWarningSheet } from '@/features/transactions/BudgetWarningSheet';
 import { api, ApiError } from '@/lib/api';
 import { close } from '@/lib/close';
 import { isoDate, money } from '@/lib/format';
+import { toast } from '@/lib/toast';
 import type { ExceededBudget, Options, TxDetail } from '@/lib/types';
-import { useTheme } from '@/theme';
+import { space, useTheme } from '@/theme';
 
 type Form = { type: string | null; amount: string; method: number | null; topic: number | null; date: string; description: string };
 
+const TYPES = ['income', 'expense'];
+
 export default function TransactionForm() {
   const { id } = useLocalSearchParams<{ id?: string }>();
-  const { c } = useTheme();
+  const { c, dark } = useTheme();
   const [options, setOptions] = useState<Options | null>(null);
   const [form, setForm] = useState<Form>({ type: null, amount: '', method: null, topic: null, date: isoDate(new Date()), description: '' });
   const [error, setError] = useState<ApiError | null>(null);
@@ -48,6 +53,7 @@ export default function TransactionForm() {
         method: id ? 'PUT' : 'POST',
         body: { ...form, amount: form.amount.replace(',', '.'), confirm_over_budget: confirmOverBudget },
       });
+      toast(id ? 'Transaction updated' : 'Transaction added');
       close();
     } catch (e) {
       const failure = e as ApiError;
@@ -64,8 +70,16 @@ export default function TransactionForm() {
   return (
     <Screen>
       <Stack.Screen options={{ title: id ? 'Edit transaction' : 'Add transaction' }} />
-      <SelectField label="Type" value={form.type} error={error?.errors.type}
-        options={[{ value: 'income', label: 'Income' }, { value: 'expense', label: 'Expense' }]} onChange={set('type')} />
+      <View style={{ gap: space.xs }}>
+        <Text variant="label" color={c.secondary}>Type</Text>
+        <Segmented
+          values={['Income', 'Expense']}
+          selectedIndex={form.type ? TYPES.indexOf(form.type) : -1}
+          onChange={(e) => set('type')(TYPES[e.nativeEvent.selectedSegmentIndex])}
+          appearance={dark ? 'dark' : 'light'}
+        />
+        {error?.errors.type ? <Text variant="caption" color={c.negative}>{error.errors.type}</Text> : null}
+      </View>
       <TextField label="Amount (Rs.)" value={form.amount} onChangeText={set('amount')} keyboardType="decimal-pad" error={error?.errors.amount} />
       <SelectField label="Payment method" value={form.method} error={error?.errors.method}
         options={options.paymentMethods.map((m) => ({ value: m.id, label: `${m.name} (${money(m.balance)})` }))} onChange={set('method')} />

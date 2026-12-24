@@ -9,6 +9,7 @@ import { TextField } from '@/components/ui/TextField';
 import { api, ApiError } from '@/lib/api';
 import { close } from '@/lib/close';
 import { money } from '@/lib/format';
+import { toast } from '@/lib/toast';
 import type { Options } from '@/lib/types';
 import { useApi } from '@/lib/useApi';
 import { useTheme } from '@/theme';
@@ -34,6 +35,7 @@ export default function Transfer() {
     setError(null);
     try {
       await api('/transfers', { method: 'POST', body: { from_payment_method_id: from, to_payment_method_id: to, amount: amount.replace(',', '.') } });
+      toast('Transfer complete');
       close();
     } catch (e) {
       setError(e as ApiError);

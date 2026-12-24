@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { Button } from '@/components/ui/Button';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Icon, IconName } from '@/components/ui/Icon';
 import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
@@ -28,13 +28,7 @@ export function MoreSheet({ onClose }: { onClose: () => void }) {
   );
 
   if (confirming) {
-    return (
-      <Sheet visible onClose={onClose} title="Log out of NetMate?">
-        <Text color={c.secondary}>You can sign back in anytime with your account.</Text>
-        <Button title="Log out" variant="danger" onPress={logout} />
-        <Button title="Cancel" variant="secondary" onPress={onClose} />
-      </Sheet>
-    );
+    return <ConfirmDialog visible title="Log out of NetMate?" message="You can sign back in anytime with your account." confirmLabel="Log out" onConfirm={logout} onCancel={onClose} />;
   }
 
   return (

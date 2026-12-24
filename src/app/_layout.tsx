@@ -9,6 +9,7 @@ import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Screen } from '@/components/ui/Screen';
 import { ErrorState } from '@/components/ui/States';
+import { ToastHost } from '@/components/ui/ToastHost';
 import { AuthProvider, useAuth } from '@/features/auth/AuthContext';
 import { useTheme } from '@/theme';
 
@@ -43,6 +44,7 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <ThemeProvider value={dark ? DarkTheme : DefaultTheme}>
         <AuthProvider><Routes /></AuthProvider>
+        <ToastHost />
       </ThemeProvider>
     </GestureHandlerRootView>
   );

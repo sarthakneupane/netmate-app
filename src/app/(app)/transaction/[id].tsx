@@ -7,10 +7,11 @@ import { Card } from '@/components/ui/Card';
 import { Screen } from '@/components/ui/Screen';
 import { ErrorState, Loading } from '@/components/ui/States';
 import { Text } from '@/components/ui/Text';
-import { confirmDelete } from '@/features/transactions/remove';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { api, ApiError } from '@/lib/api';
 import { close } from '@/lib/close';
 import { prettyDate, signedMoney } from '@/lib/format';
+import { toast } from '@/lib/toast';
 import type { Options, TxDetail } from '@/lib/types';
 import { useApi } from '@/lib/useApi';
 import { useTheme } from '@/theme';
@@ -19,6 +20,7 @@ export default function Detail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { c } = useTheme();
   const [failure, setFailure] = useState('');
+  const [confirming, setConfirming] = useState(false);
   const { data, error, loading, refresh } = useApi(
     useCallback(() => Promise.all([api<TxDetail>(`/transactions/${id}`), api<Options>('/options')]), [id]),
   );
@@ -34,15 +36,16 @@ export default function Detail() {
     ['Description', t.description || '-'],
   ];
 
-  const remove = () =>
-    confirmDelete(async () => {
-      try {
-        await api(`/transactions/${id}`, { method: 'DELETE' });
-        close();
-      } catch (e) {
-        setFailure((e as ApiError).message);
-      }
-    });
+  const remove = async () => {
+    setConfirming(false);
+    try {
+      await api(`/transactions/${id}`, { method: 'DELETE' });
+      toast('Transaction deleted');
+      close();
+    } catch (e) {
+      setFailure((e as ApiError).message);
+    }
+  };
 
   return (
     <Screen>
@@ -59,7 +62,8 @@ export default function Detail() {
       {t.editable
         ? <Button title="Edit" variant="secondary" onPress={() => router.push(`/transaction-form?id=${id}`)} />
         : <Text color={c.muted}>Stock transactions can only be changed from the Stocks page.</Text>}
-      <Button title="Delete" variant="danger" onPress={remove} />
+      <Button title="Delete" variant="danger" onPress={() => setConfirming(true)} />
+      <ConfirmDialog visible={confirming} title="Delete transaction?" message="The payment method balance will be adjusted." confirmLabel="Delete" onConfirm={remove} onCancel={() => setConfirming(false)} />
     </Screen>
   );
 }

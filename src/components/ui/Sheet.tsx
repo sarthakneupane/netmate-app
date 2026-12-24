@@ -1,25 +1,28 @@
-// Sheet.tsx — bottom sheet
+import { BottomSheet, RNHostView } from '@expo/ui';
 import { ReactNode } from 'react';
-import { KeyboardAvoidingView, Modal, Pressable, ScrollView } from 'react-native';
+import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { radius, space, useTheme } from '@/theme';
+import { space, useTheme } from '@/theme';
 import { Text } from './Text';
 
 export function Sheet({ visible, onClose, title, children }: { visible: boolean; onClose: () => void; title: string; children: ReactNode }) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <KeyboardAvoidingView behavior="padding" style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: '#0008' }}>
-        <Pressable accessibilityLabel="Close" style={{ flex: 1 }} onPress={onClose} />
-        <ScrollView
-          style={{ maxHeight: '80%', flexGrow: 0, backgroundColor: c.card, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg }}
-          contentContainerStyle={{ padding: space.lg, gap: space.md, paddingBottom: space.lg + insets.bottom }}
-          keyboardShouldPersistTaps="handled">
-          <Text variant="heading">{title}</Text>
-          {children}
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </Modal>
+    <BottomSheet isPresented={visible} onDismiss={onClose} containerColor={c.card} contentPadding={0}>
+      <RNHostView matchContents style={{ width: '100%' }}>
+        <View>
+          <ScrollView
+            nestedScrollEnabled
+            keyboardShouldPersistTaps="handled"
+            style={{ maxHeight: height * 0.75, flexGrow: 0 }}
+            contentContainerStyle={{ padding: space.lg, gap: space.md, paddingBottom: space.lg + insets.bottom }}>
+            <Text variant="heading">{title}</Text>
+            {children}
+          </ScrollView>
+        </View>
+      </RNHostView>
+    </BottomSheet>
   );
 }

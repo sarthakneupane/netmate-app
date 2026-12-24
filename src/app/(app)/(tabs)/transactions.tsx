@@ -3,16 +3,17 @@ import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, View } from 'react-native';
 import { Card } from '@/components/ui/Card';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Icon } from '@/components/ui/Icon';
 import { Screen } from '@/components/ui/Screen';
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States';
 import { Text } from '@/components/ui/Text';
 import { DonutChart } from '@/features/dashboard/charts';
 import { FilterSheet, Filters } from '@/features/transactions/FilterSheet';
-import { confirmDelete } from '@/features/transactions/remove';
 import { TransactionRow } from '@/features/transactions/TransactionRow';
 import { api, ApiError } from '@/lib/api';
 import { money } from '@/lib/format';
+import { toast } from '@/lib/toast';
 import type { Options, TxList } from '@/lib/types';
 import { useApi } from '@/lib/useApi';
 import { space, useTheme } from '@/theme';
@@ -31,6 +32,7 @@ export default function Transactions() {
   const [pages, setPages] = useState(1);
   const [filtering, setFiltering] = useState(false);
   const [failure, setFailure] = useState('');
+  const [deleting, setDeleting] = useState<number | null>(null);
   const options = useApi(loadOptions);
 
   // Loads pages 1..n together so a focus or pull refresh keeps the scrolled position.
@@ -41,16 +43,18 @@ export default function Transactions() {
     return { ...results[results.length - 1], data: results.flatMap((r) => r.data) };
   }, [filters, pages]));
 
-  const remove = (id: number) =>
-    confirmDelete(async () => {
-      try {
-        await api(`/transactions/${id}`, { method: 'DELETE' });
-        setFailure('');
-        list.refresh();
-      } catch (e) {
-        setFailure((e as ApiError).message);
-      }
-    });
+  const remove = async () => {
+    const id = deleting;
+    setDeleting(null);
+    try {
+      await api(`/transactions/${id}`, { method: 'DELETE' });
+      setFailure('');
+      toast('Transaction deleted');
+      list.refresh();
+    } catch (e) {
+      setFailure((e as ApiError).message);
+    }
+  };
 
   const active = Object.values(filters).filter(Boolean).length;
   const summary = list.data?.summary;
@@ -98,11 +102,12 @@ export default function Transactions() {
               row={item}
               onOpen={() => router.push(`/transaction/${item.id}`)}
               onEdit={() => router.push(`/transaction-form?id=${item.id}`)}
-              onDelete={() => remove(item.id)}
+              onDelete={() => setDeleting(item.id)}
             />
           )}
         />
       )}
+      <ConfirmDialog visible={deleting !== null} title="Delete transaction?" message="The payment method balance will be adjusted." confirmLabel="Delete" onConfirm={remove} onCancel={() => setDeleting(null)} />
       {filtering ? (
         <FilterSheet initial={filters} topics={options.data?.topics ?? []} onClose={() => setFiltering(false)} onApply={(f) => { setFilters(f); setPages(1); }} />
       ) : null}

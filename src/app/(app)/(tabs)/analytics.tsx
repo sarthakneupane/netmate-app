@@ -1,8 +1,9 @@
+import Segmented from '@expo/ui/community/segmented-control';
 import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Button } from '@/components/ui/Button';
-import { DateField } from '@/components/ui/DateField';
+import { DateRangeField } from '@/components/ui/DateRangeField';
 import { Icon } from '@/components/ui/Icon';
 import { Screen } from '@/components/ui/Screen';
 import { SectionHeader } from '@/components/ui/SectionHeader';
@@ -38,7 +39,7 @@ const captionFor = (s: Selection) => {
 };
 
 export default function AnalyticsScreen() {
-  const { c } = useTheme();
+  const { c, dark } = useTheme();
   const [selection, setSelection] = useState<Selection>({ period: 'month' });
   const [picking, setPicking] = useState(false);
   const [draft, setDraft] = useState({ start: '', end: '' });
@@ -61,8 +62,7 @@ export default function AnalyticsScreen() {
 
   const picker = picking ? (
     <Sheet visible onClose={() => setPicking(false)} title="Date range">
-      <DateField label="From" value={draft.start} onChange={(start) => setDraft({ ...draft, start })} />
-      <DateField label="To" value={draft.end} onChange={(end) => setDraft({ ...draft, end })} />
+      <DateRangeField start={draft.start} end={draft.end} onChange={(start, end) => setDraft({ start, end })} />
       {draft.start > draft.end && draft.end ? <Text variant="caption" color={c.negative}>The start date is after the end date.</Text> : null}
       <Button title="Apply" disabled={!draft.start || !draft.end || draft.start > draft.end} onPress={() => { setSelection({ period: 'custom', ...draft }); setPicking(false); }} />
       <Button title="All time" variant="secondary" onPress={() => { setSelection({ period: 'all' }); setPicking(false); }} />
@@ -132,16 +132,13 @@ export default function AnalyticsScreen() {
           {error ? <Text color={c.negative}>{error.message}</Text> : null}
           <View style={{ gap: space.lg, opacity: stale ? 0.45 : 1 }}>
             <SpendingRing slices={slices} caption={captionFor(result.selection)} total={data.summary.totalExpense} />
-            <View accessibilityRole="tablist" style={{ flexDirection: 'row', justifyContent: 'center', gap: space.lg }}>
-              {PERIODS.map(([key, label]) => {
-                const on = selection.period === key;
-                return (
-                  <Pressable key={key} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => setSelection({ period: key })} style={{ paddingHorizontal: space.md, minHeight: 36, justifyContent: 'center', borderRadius: radius.sm, backgroundColor: on ? c.elevated : 'transparent' }}>
-                    <Text variant="label" color={on ? c.text : c.secondary}>{label}</Text>
-                  </Pressable>
-                );
-              })}
-            </View>
+            <Segmented
+              values={PERIODS.map(([, label]) => label)}
+              selectedIndex={PERIODS.findIndex(([key]) => key === selection.period)}
+              onChange={(e) => setSelection({ period: PERIODS[e.nativeEvent.selectedSegmentIndex][0] })}
+              appearance={dark ? 'dark' : 'light'}
+              style={{ alignSelf: 'center', width: 240 }}
+            />
           </View>
           {picker}
         </>

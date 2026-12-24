@@ -1,7 +1,7 @@
 // FilterSheet.tsx
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
-import { DateField } from '@/components/ui/DateField';
+import { DateRangeField } from '@/components/ui/DateRangeField';
 import { SelectField } from '@/components/ui/SelectField';
 import { Sheet } from '@/components/ui/Sheet';
 import type { Topic, TxType } from '@/lib/types';
@@ -20,8 +20,7 @@ export function FilterSheet({ initial, topics, onClose, onApply }: { initial: Fi
       <SelectField label="Category" value={draft.topic ?? null} placeholder="All categories"
         options={topics.map((t) => ({ value: t.id, label: t.name }))}
         onChange={(topic) => setDraft({ ...draft, topic })} />
-      <DateField label="From" value={draft.from_date ?? ''} onChange={(from_date) => setDraft({ ...draft, from_date })} />
-      <DateField label="To" value={draft.to_date ?? ''} onChange={(to_date) => setDraft({ ...draft, to_date })} />
+      <DateRangeField start={draft.from_date ?? ''} end={draft.to_date ?? ''} onChange={(from_date, to_date) => setDraft({ ...draft, from_date, to_date })} />
       <Button title="Apply filters" onPress={() => apply(draft)} />
       <Button title="Clear filters" variant="ghost" onPress={() => apply({})} />
     </Sheet>
