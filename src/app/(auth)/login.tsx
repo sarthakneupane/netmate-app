@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
 import { ActionButton } from '@/components/ui/ActionButton';
 import { Icon } from '@/components/ui/Icon';
 import { PasswordField } from '@/components/ui/PasswordField';
@@ -57,9 +57,7 @@ export default function Login() {
         hero={
           <View style={{ gap: space.lg, paddingTop: space.xl }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-              <View style={{ width: 44, height: 44, borderRadius: radius.md, backgroundColor: c.text, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name="attach_money" color={c.background} />
-              </View>
+              <Image source={require('../../../assets/images/icon.png')} style={{ width: 44, height: 44, borderRadius: radius.md }} />
               <Text variant="subheading">NetMate</Text>
             </View>
             <View style={{ gap: space.xs }}>
