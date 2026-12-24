@@ -1,85 +1,123 @@
-// (tabs)/index.tsx
 import { router } from 'expo-router';
-import { View } from 'react-native';
-import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
+import { Pressable, View } from 'react-native';
+import { Icon, IconName } from '@/components/ui/Icon';
 import { Screen } from '@/components/ui/Screen';
+import { SectionHeader } from '@/components/ui/SectionHeader';
+import { SheetScreen } from '@/components/ui/SheetScreen';
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States';
 import { Text } from '@/components/ui/Text';
-import { BarChart, DonutChart, LineChart } from '@/features/dashboard/charts';
+import { useAuth } from '@/features/auth/AuthContext';
+import { categoryStyle } from '@/features/categories';
 import { api } from '@/lib/api';
-import { money, signedMoney } from '@/lib/format';
+import { initials, money } from '@/lib/format';
 import type { Dashboard } from '@/lib/types';
 import { useApi } from '@/lib/useApi';
-import { space, useTheme } from '@/theme';
+import { radius, space, useTheme } from '@/theme';
 
 const loadDashboard = () => api<Dashboard>('/dashboard');
 
 export default function Home() {
   const { c } = useTheme();
+  const { user } = useAuth();
   const { data, error, loading, refreshing, refresh } = useApi(loadDashboard);
 
   if (!data) {
-    return <Screen title="Dashboard">{loading ? <Loading /> : <ErrorState message={error?.message ?? ''} onRetry={refresh} />}</Screen>;
+    return <Screen title="Home">{loading ? <Loading /> : <ErrorState message={error?.message ?? ''} onRetry={refresh} />}</Screen>;
   }
 
-  const stat = (label: string, value: number, change: number, goodWhenUp: boolean) => (
-    <Card style={{ flex: 1 }}>
-      <Text variant="label" color={c.secondary}>{label}</Text>
-      <Text variant="heading" adjustsFontSizeToFit numberOfLines={1}>{money(value)}</Text>
-      <Text variant="caption" color={change === 0 ? c.muted : change > 0 === goodWhenUp ? c.positive : c.negative}>
-        {change >= 0 ? '+' : ''}{money(change)} vs last month
-      </Text>
-    </Card>
+  const income = data.monthlyIncome;
+  const spent = data.monthlyExpenses;
+  const saved = income - spent;
+  const used = income > 0 ? Math.min(1, spent / income) : spent > 0 ? 1 : 0;
+  const days = [...new Set(data.transactions.map((t) => t.date))];
+  const card = { backgroundColor: c.card, borderColor: c.border, borderWidth: 1, borderRadius: radius.lg };
+
+  const action = (label: string, icon: NonNullable<IconName>, onPress: () => void) => (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => ({ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm, minHeight: 48, borderRadius: radius.md, backgroundColor: c.text, opacity: pressed ? 0.7 : 1 })}>
+      <Text variant="label" color={c.background}>{label}</Text>
+      <Icon name={icon} color={c.background} size={20} />
+    </Pressable>
   );
 
   return (
-    <Screen title="Dashboard" refreshing={refreshing} onRefresh={refresh}>
-      {error ? <Text color={c.negative}>{error.message}</Text> : null}
-      <Card>
-        <Text variant="label" color={c.secondary}>Total net worth</Text>
-        <Text variant="title">{money(data.netWorth)}</Text>
-        <Text variant="caption" color={c.muted}>Balances plus money owed to you, less what you owe</Text>
-      </Card>
-      <View style={{ flexDirection: 'row', gap: space.md }}>
-        {stat('Income', data.monthlyIncome, data.incomeChange, true)}
-        {stat('Expenses', data.monthlyExpenses, data.expenseChange, false)}
-      </View>
-      <Button title="Transfer funds" variant="secondary" onPress={() => router.push('/transfer')} />
-      <Card>
-        <Text variant="heading">Income vs expense</Text>
-        <LineChart labels={data.chart.categories} series={[{ values: data.chart.income, color: c.positive }, { values: data.chart.expense, color: c.negative }]} />
-      </Card>
-      <Card>
-        <Text variant="heading">Spending by category</Text>
-        {data.categoryChart.length ? <DonutChart items={data.categoryChart} /> : <EmptyState title="No spending this month" />}
-      </Card>
-      <Card>
-        <Text variant="heading">Monthly savings</Text>
-        <BarChart labels={data.savingsChart.months} values={data.savingsChart.data} />
-      </Card>
-      <Card>
-        <Text variant="heading">Payment methods</Text>
-        {data.paymentMethods.map((m) => (
-          <View key={m.id} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.md }}>
-            <Text style={{ flex: 1 }} numberOfLines={1}>{m.name}</Text>
-            <Text variant="heading">{money(m.balance)}</Text>
-          </View>
-        ))}
-      </Card>
-      <Card>
-        <Text variant="heading">Recent transactions</Text>
-        {data.transactions.length === 0 ? <EmptyState title="No transactions yet" /> : data.transactions.map((t) => (
-          <View key={t.id} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.md }}>
-            <View style={{ flex: 1 }}>
-              <Text numberOfLines={1}>{t.description}</Text>
-              <Text variant="caption" color={c.muted}>{t.topic} · {t.paymentMethod} · {t.date}</Text>
+    <SheetScreen
+      refreshing={refreshing}
+      onRefresh={refresh}
+      hero={
+        <>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+            <View style={{ width: 40, height: 40, borderRadius: radius.full, backgroundColor: c.text, alignItems: 'center', justifyContent: 'center' }}>
+              <Text variant="label" color={c.background}>{initials(user?.name ?? '')}</Text>
             </View>
-            <Text color={t.type === 'income' ? c.positive : c.negative}>{signedMoney(t.type, t.amount)}</Text>
+            <View style={{ flex: 1 }}>
+              <Text variant="heading" numberOfLines={1}>{user?.name}</Text>
+              <Text variant="caption" color={c.secondary}>NetMate Personal</Text>
+            </View>
+          </View>
+          {error ? <Text color={c.negative}>{error.message}</Text> : null}
+          <View style={{ gap: space.xs }}>
+            <Text variant="caption" color={c.secondary}>Total net worth</Text>
+            <Text variant="display" adjustsFontSizeToFit numberOfLines={1}>{money(data.netWorth)}</Text>
+          </View>
+          <View style={{ gap: space.sm }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
+              <Text variant="label">Monthly Income</Text>
+              <Text variant="heading">{money(income)}</Text>
+            </View>
+            <View accessibilityLabel={`Spent ${Math.round(used * 100)}% of monthly income`} style={{ height: 6, borderRadius: radius.full, backgroundColor: c.track, overflow: 'hidden' }}>
+              <View style={{ width: `${used * 100}%`, height: '100%', borderRadius: radius.full, backgroundColor: saved < 0 ? c.negative : c.text }} />
+            </View>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+              <Text variant="caption" color={c.secondary}>Spent {money(spent)}</Text>
+              <Text variant="caption" color={saved < 0 ? c.negative : c.positive}>{saved < 0 ? `Over by ${money(-saved)}` : `Saved +${money(saved)}`}</Text>
+            </View>
+          </View>
+          <View style={{ flexDirection: 'row', gap: space.md }}>
+            {action('Add Entry', 'add_circle', () => router.push('/transaction-form'))}
+            {action('Transfer', 'swap_horiz', () => router.push('/transfer'))}
+          </View>
+        </>
+      }>
+      <SectionHeader title="Operations" action="View All" onPress={() => router.navigate('/transactions')} />
+      {days.length === 0 ? <EmptyState title="No transactions yet" /> : null}
+      {days.map((day) => (
+        <View key={day} style={{ gap: space.sm }}>
+          <Text variant="caption" color={c.secondary}>{day}</Text>
+          {data.transactions.filter((t) => t.date === day).map((t) => {
+            const style = categoryStyle(t.topic, t.type);
+            const tone = c.tones[style.tone];
+            const isIncome = t.type === 'income';
+            return (
+              <Pressable
+                key={t.id}
+                accessibilityRole="button"
+                onPress={() => router.push(`/transaction/${t.id}`)}
+                style={({ pressed }) => [card, { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.md, opacity: pressed ? 0.7 : 1 }]}>
+                <View style={{ width: 40, height: 40, borderRadius: radius.full, backgroundColor: tone.bg, alignItems: 'center', justifyContent: 'center' }}>
+                  <Icon name={style.icon} color={tone.fg} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text variant="heading" numberOfLines={1}>{t.description}</Text>
+                  <Text variant="caption" color={c.secondary} numberOfLines={1}>{t.paymentMethod} · {t.topic}</Text>
+                </View>
+                <Text variant="heading" color={isIncome ? c.positive : c.text}>{isIncome ? '+ ' : '- '}{money(t.amount)}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      ))}
+      <SectionHeader title="Payment Methods" action="Manage" onPress={() => router.navigate('/wallets')} />
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+        {data.paymentMethods.map((m) => (
+          <View key={m.id} style={[card, { flexGrow: 1, flexBasis: '30%', padding: space.md, gap: space.xs, justifyContent: 'space-between' }]}>
+            <Text variant="caption" color={c.secondary} numberOfLines={2}>{m.name}</Text>
+            <Text variant="label" adjustsFontSizeToFit numberOfLines={1}>{money(m.balance)}</Text>
           </View>
         ))}
-        <Button title="View all" variant="ghost" onPress={() => router.navigate('/transactions')} />
-      </Card>
-    </Screen>
+      </View>
+    </SheetScreen>
   );
 }

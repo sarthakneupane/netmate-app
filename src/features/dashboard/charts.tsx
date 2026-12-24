@@ -1,58 +1,46 @@
-// charts.tsx
 import { useState } from 'react';
 import { View } from 'react-native';
-import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import Svg, { Circle, Line, Path } from 'react-native-svg';
 import { Text } from '@/components/ui/Text';
 import { money } from '@/lib/format';
 import { space, useTheme } from '@/theme';
-import { arcs, linePath } from './scale';
+import { arcs, points, smoothPath } from './scale';
 
-const HEIGHT = 140;
+const PAD = 6;
 
-function useWidth() {
+export function AreaChart({ labels, series, height = 110 }: { labels: string[]; series: { values: number[]; color: string }[]; height?: number }) {
+  const { c } = useTheme();
   const [width, setWidth] = useState(0);
-  return { width, onLayout: (e: { nativeEvent: { layout: { width: number } } }) => setWidth(e.nativeEvent.layout.width) };
-}
+  const all = series.flatMap((s) => s.values);
+  const min = Math.min(0, ...all);
+  const max = Math.max(0, ...all);
+  const inner = Math.max(0, width - PAD * 2);
+  const zero = height - (max - min ? -min / (max - min) : 0) * height + PAD;
+  const last = labels.length - 1;
+  const ticks = [...new Set([0, Math.round(last / 3), Math.round((last * 2) / 3), last])].filter((i) => i >= 0);
 
-function Axis({ labels }: { labels: string[] }) {
-  const { c } = useTheme();
   return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-      <Text variant="caption" color={c.muted}>{labels[0]}</Text>
-      <Text variant="caption" color={c.muted}>{labels[labels.length - 1]}</Text>
-    </View>
-  );
-}
-
-export function LineChart({ labels, series }: { labels: string[]; series: { values: number[]; color: string }[] }) {
-  const { width, onLayout } = useWidth();
-  const max = Math.max(0, ...series.flatMap((s) => s.values));
-  return (
-    <View onLayout={onLayout}>
-      <Svg width={width} height={HEIGHT + 4}>
-        {series.map((s) => <Path key={s.color} d={linePath(s.values, width, HEIGHT, max)} stroke={s.color} strokeWidth={2} fill="none" />)}
-      </Svg>
-      <Axis labels={labels} />
-    </View>
-  );
-}
-
-export function BarChart({ labels, values }: { labels: string[]; values: number[] }) {
-  const { c } = useTheme();
-  const { width, onLayout } = useWidth();
-  const max = Math.max(1, ...values.map(Math.abs));
-  const hasNegative = values.some((v) => v < 0);
-  const zero = hasNegative ? HEIGHT / 2 : HEIGHT;
-  const slot = values.length ? width / values.length : 0;
-  return (
-    <View onLayout={onLayout}>
-      <Svg width={width} height={HEIGHT}>
-        {values.map((v, i) => {
-          const h = (Math.abs(v) / max) * (hasNegative ? HEIGHT / 2 : HEIGHT);
-          return <Rect key={i} x={i * slot + slot * 0.2} y={v >= 0 ? zero - h : zero} width={slot * 0.6} height={h} rx={3} fill={v >= 0 ? c.positive : c.negative} />;
+    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+      <Svg width={width} height={height + PAD * 2}>
+        {[0, 0.5].map((f) => <Line key={f} x1={0} x2={width} y1={PAD + height * f} y2={PAD + height * f} stroke={c.border} strokeDasharray="3 3" />)}
+        <Line x1={0} x2={width} y1={zero} y2={zero} stroke={c.border} />
+        {series.map((s) => {
+          const pts = points(s.values, inner, height, min, max).map(([x, y]) => [x + PAD, y + PAD] as [number, number]);
+          if (!pts.length) return null;
+          const line = smoothPath(pts);
+          return pts.length === 1 ? (
+            <Circle key={s.color} cx={pts[0][0]} cy={pts[0][1]} r={4} fill={s.color} />
+          ) : (
+            [
+              <Path key={`${s.color}-area`} d={`${line} L${pts[pts.length - 1][0]} ${zero} L${pts[0][0]} ${zero} Z`} fill={s.color} fillOpacity={0.12} />,
+              <Path key={s.color} d={line} stroke={s.color} strokeWidth={2.5} strokeLinecap="round" fill="none" />,
+            ]
+          );
         })}
       </Svg>
-      <Axis labels={labels} />
+      <View style={{ flexDirection: 'row', justifyContent: ticks.length > 1 ? 'space-between' : 'center' }}>
+        {ticks.map((i) => <Text key={i} variant="mono" color={c.secondary}>{labels[i]}</Text>)}
+      </View>
     </View>
   );
 }

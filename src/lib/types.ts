@@ -30,3 +30,13 @@ export type ExceededBudget = {
   category: string; period: string; window: string; limit: number; spent: number;
   amount: number; total_after: number; over_by: number;
 };
+export type Analytics = {
+  range: { start: string; end: string; days: number; allTime: boolean };
+  summary: { totalIncome: number; totalExpense: number; netSavings: number; savingsRate: number; avgDailyExpense: number };
+  comparison: { income: number | null; expense: number | null; netSavings: number | null };
+  trend: { labels: string[]; income: number[]; expense: number[]; cumulative: number[] };
+  expenseByCategory: { name: string; y: number }[];
+  netWorth: { accounts: number; stocks: number; netDebt: number; total: number };
+  debtSummary: { receivable: number; payable: number; net: number };
+  stockSummary: { invested: number; holdings: { stock_name: string; quantity: number | string }[] };
+};

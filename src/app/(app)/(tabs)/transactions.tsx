@@ -57,10 +57,11 @@ export default function Transactions() {
 
   return (
     <Screen
-      title="Transactions"
+      title="Activity"
       scroll={false}
       right={
         <View style={{ flexDirection: 'row', gap: space.lg }}>
+          <Pressable accessibilityLabel="Add transaction" onPress={() => router.push('/transaction-form')}><Icon name="add_circle" color={c.text} /></Pressable>
           <Pressable accessibilityLabel="Transfer funds" onPress={() => router.push('/transfer')}><Icon name="swap_horiz" color={c.text} /></Pressable>
           <Pressable accessibilityLabel="Filters" onPress={() => setFiltering(true)}><Icon name="tune" color={active ? c.info : c.text} /></Pressable>
         </View>
@@ -91,7 +92,7 @@ export default function Transactions() {
           ) : undefined}
           refreshControl={<RefreshControl refreshing={list.refreshing} onRefresh={list.refresh} tintColor={c.text} />}
           onEndReached={() => { if (list.data?.meta.hasMore && list.data.meta.page === pages) setPages(pages + 1); }}
-          ListEmptyComponent={<EmptyState title="No transactions" hint={active ? 'Try clearing the filters.' : 'Add one with the + button.'} />}
+          ListEmptyComponent={<EmptyState title="No transactions" hint={active ? 'Try clearing the filters.' : 'Add one with the + button at the top.'} />}
           renderItem={({ item }) => (
             <TransactionRow
               row={item}

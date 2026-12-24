@@ -1,5 +1,8 @@
 // src/app/_layout.tsx
-import { Geist_400Regular, Geist_500Medium, Geist_600SemiBold, Geist_700Bold, useFonts } from '@expo-google-fonts/geist';
+import { Alata_400Regular } from '@expo-google-fonts/alata';
+import { InstrumentSans_400Regular, InstrumentSans_600SemiBold } from '@expo-google-fonts/instrument-sans';
+import { RedHatMono_500Medium } from '@expo-google-fonts/red-hat-mono';
+import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
@@ -13,7 +16,7 @@ SplashScreen.preventAutoHideAsync();
 
 function Routes() {
   const { user, ready, offline, retry } = useAuth();
-  const [fonts] = useFonts({ Geist_400Regular, Geist_500Medium, Geist_600SemiBold, Geist_700Bold });
+  const [fonts] = useFonts({ Alata_400Regular, InstrumentSans_400Regular, InstrumentSans_600SemiBold, RedHatMono_500Medium });
 
   useEffect(() => { if (ready && fonts) SplashScreen.hideAsync(); }, [ready, fonts]);
   if (!ready || !fonts) return null;
