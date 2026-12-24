@@ -11,8 +11,9 @@ type Auth = {
   /** A saved sign-in exists but the server could not be reached to confirm it. */
   offline: boolean;
   retry: () => Promise<void>;
-  login: (email: string, password: string) => Promise<void>;
-  register: (fields: Register) => Promise<void>;
+  /** Without `remember` the sign-in lasts until the app is closed. */
+  login: (email: string, password: string, remember: boolean) => Promise<void>;
+  register: (fields: Register, remember: boolean) => Promise<void>;
   logout: () => Promise<void>;
   reload: () => Promise<void>;
   fingerprint: { available: boolean; enabled: boolean; locked: boolean; enable: (on: boolean) => Promise<void>; unlock: () => Promise<void> };
@@ -64,17 +65,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     })();
   }, [clear, retry, restore]);
 
-  const sign = useCallback(async (path: string, body: unknown) => {
+  const { locked, release } = fingerprint;
+  const sign = useCallback(async (path: string, body: unknown, remember: boolean) => {
     const res = await api<{ token: string; user: User }>(path, { method: 'POST', body });
+    if (locked) {
+      // Signing in over a locked app ends the sign-in it was guarding.
+      await api('/auth/logout', { method: 'POST', quiet: true }).catch(() => {});
+      // App Lock stays on only for the same person.
+      if (user?.id !== res.user.id) await reset();
+    }
     setToken(res.token);
-    await storage.set(res.token);
+    await storage.set(remember ? res.token : null);
     setUser(res.user);
-  }, []);
+    setOffline(false);
+    release();
+  }, [locked, user, reset, release]);
 
   const value: Auth = {
     user, ready, offline, retry, reload, fingerprint,
-    login: (email, password) => sign('/auth/login', { email, password }),
-    register: (fields) => sign('/auth/register', fields),
+    login: (email, password, remember) => sign('/auth/login', { email, password }, remember),
+    register: (fields, remember) => sign('/auth/register', fields, remember),
     logout: async () => {
       await api('/auth/logout', { method: 'POST' }).catch(() => {});
       await clear();

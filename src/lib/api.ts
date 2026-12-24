@@ -36,18 +36,19 @@ async function request(path: string, opts: { method?: string; body?: unknown }, 
   }
 }
 
-async function failure(res: Response, json: any): Promise<never> {
-  if (res.status === 401 && token) onUnauthorized();
+async function failure(res: Response, json: any, quiet = false): Promise<never> {
+  if (res.status === 401 && token && !quiet) onUnauthorized();
   const errors = Object.fromEntries(
     Object.entries(json?.errors ?? {}).map(([k, v]) => [k, (v as string[])[0]]),
   );
   throw new ApiError(res.status, json?.message ?? 'Something went wrong.', errors, json);
 }
 
-export async function api<T>(path: string, opts: { method?: string; body?: unknown } = {}): Promise<T> {
+/** `quiet` leaves the sign-in alone if this request is refused. */
+export async function api<T>(path: string, opts: { method?: string; body?: unknown; quiet?: boolean } = {}): Promise<T> {
   const res = await request(path, opts, 'application/json');
   const json: any = await res.json().catch(() => null);
-  return res.ok ? (json as T) : failure(res, json);
+  return res.ok ? (json as T) : failure(res, json, opts.quiet);
 }
 
 /** For downloads such as CSV exports. */

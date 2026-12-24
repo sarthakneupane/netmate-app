@@ -13,7 +13,7 @@ import { Screen } from '@/components/ui/Screen';
 import { ErrorState } from '@/components/ui/States';
 import { ToastHost } from '@/components/ui/ToastHost';
 import { AuthProvider, useAuth } from '@/features/auth/AuthContext';
-import { LockScreen } from '@/features/auth/LockScreen';
+import Login from './(auth)/login';
 import { useTheme } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -24,7 +24,8 @@ function Routes() {
 
   useEffect(() => { if (ready && fonts) SplashScreen.hideAsync(); }, [ready, fonts]);
   if (!ready || !fonts) return null;
-  if (fingerprint.locked) return <LockScreen />;
+  // Instead of the app, so no screen or sheet is left underneath.
+  if (fingerprint.locked) return <Login />;
   if (offline) {
     return (
       <Screen title="NetMate">

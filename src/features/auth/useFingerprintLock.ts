@@ -48,11 +48,14 @@ export function useFingerprintLock() {
     setEnabled(on);
   }, []);
 
+  /** Lifts the lock without a fingerprint, after a password sign-in. */
+  const release = useCallback(() => setLocked(false), []);
+
   const reset = useCallback(async () => {
     setEnabled(false);
     setLocked(false);
     await lockStorage.set(null);
   }, []);
 
-  return { enabled, available, locked, restore, unlock, enable, reset };
+  return { enabled, available, locked, restore, unlock, enable, reset, release };
 }
