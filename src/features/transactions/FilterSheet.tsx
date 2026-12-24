@@ -8,12 +8,12 @@ import type { Topic, TxType } from '@/lib/types';
 
 export type Filters = { type?: TxType; topic?: number; from_date?: string; to_date?: string };
 
-/** Mount only while open, so the draft starts from the applied filters. */
-export function FilterSheet({ initial, topics, onClose, onApply }: { initial: Filters; topics: Topic[]; onClose: () => void; onApply: (f: Filters) => void }) {
+/** Give it a new key on each opening, so the draft starts from the applied filters. */
+export function FilterSheet({ visible, initial, topics, onClose, onApply }: { visible: boolean; initial: Filters; topics: Topic[]; onClose: () => void; onApply: (f: Filters) => void }) {
   const [draft, setDraft] = useState<Filters>(initial);
   const apply = (f: Filters) => { onApply(f); onClose(); };
   return (
-    <Sheet visible onClose={onClose} title="Filters">
+    <Sheet visible={visible} onClose={onClose} title="Filters">
       <SelectField label="Type" value={draft.type ?? null} placeholder="All types"
         options={[{ value: 'income', label: 'Income' }, { value: 'expense', label: 'Expense' }]}
         onChange={(type) => setDraft({ ...draft, type: type as TxType })} />

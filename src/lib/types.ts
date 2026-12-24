@@ -40,3 +40,5 @@ export type Analytics = {
   debtSummary: { receivable: number; payable: number; net: number };
   stockSummary: { invested: number; holdings: { stock_name: string; quantity: number | string }[] };
 };
+export type Wallet = Method & { details: string | null };
+export type Wallets = { methods: Wallet[]; available: { id: number; name: string; type: Method['type'] }[] };

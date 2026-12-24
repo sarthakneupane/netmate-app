@@ -19,15 +19,14 @@ export class ApiError extends Error {
   }
 }
 
-export async function api<T>(path: string, opts: { method?: string; body?: unknown } = {}): Promise<T> {
-  const headers: Record<string, string> = { Accept: 'application/json' };
+async function request(path: string, opts: { method?: string; body?: unknown }, accept: string) {
+  const headers: Record<string, string> = { Accept: accept };
   if (opts.body) headers['Content-Type'] = 'application/json';
   if (token) headers.Authorization = `Bearer ${token}`;
   if (Platform.OS !== 'web') headers['User-Agent'] = `NetMate/1.0 (${Platform.OS === 'android' ? 'Android' : 'iPhone'})`;
 
-  let res: Response;
   try {
-    res = await fetch(BASE + path, {
+    return await fetch(BASE + path, {
       method: opts.method ?? 'GET',
       headers,
       body: opts.body ? JSON.stringify(opts.body) : undefined,
@@ -35,13 +34,25 @@ export async function api<T>(path: string, opts: { method?: string; body?: unkno
   } catch {
     throw new ApiError(0, 'Cannot reach the server. Check your connection and try again.');
   }
+}
 
-  const json: any = await res.json().catch(() => null);
-  if (res.ok) return json as T;
-
+async function failure(res: Response, json: any): Promise<never> {
   if (res.status === 401 && token) onUnauthorized();
   const errors = Object.fromEntries(
     Object.entries(json?.errors ?? {}).map(([k, v]) => [k, (v as string[])[0]]),
   );
   throw new ApiError(res.status, json?.message ?? 'Something went wrong.', errors, json);
+}
+
+export async function api<T>(path: string, opts: { method?: string; body?: unknown } = {}): Promise<T> {
+  const res = await request(path, opts, 'application/json');
+  const json: any = await res.json().catch(() => null);
+  return res.ok ? (json as T) : failure(res, json);
+}
+
+/** For downloads such as CSV exports. */
+export async function apiText(path: string): Promise<string> {
+  // JSON stays acceptable so that errors come back as JSON rather than a redirect.
+  const res = await request(path, {}, 'text/csv, application/json');
+  return res.ok ? res.text() : failure(res, await res.json().catch(() => null));
 }

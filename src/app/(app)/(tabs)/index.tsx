@@ -8,6 +8,7 @@ import { EmptyState, ErrorState, Loading } from '@/components/ui/States';
 import { Text } from '@/components/ui/Text';
 import { useAuth } from '@/features/auth/AuthContext';
 import { categoryStyle } from '@/features/categories';
+import { useEntrySheets } from '@/features/transactions/EntrySheets';
 import { api } from '@/lib/api';
 import { initials, money } from '@/lib/format';
 import type { Dashboard } from '@/lib/types';
@@ -17,6 +18,7 @@ import { radius, space, useTheme } from '@/theme';
 const loadDashboard = () => api<Dashboard>('/dashboard');
 
 export default function Home() {
+  const sheets = useEntrySheets();
   const { c } = useTheme();
   const { user } = useAuth();
   const { data, error, loading, refreshing, refresh } = useApi(loadDashboard);
@@ -76,8 +78,8 @@ export default function Home() {
             </View>
           </View>
           <View style={{ flexDirection: 'row', gap: space.md }}>
-            {action('Add Entry', 'add_circle', () => router.push('/transaction-form'))}
-            {action('Transfer', 'swap_horiz', () => router.push('/transfer'))}
+            {action('Add Entry', 'add_circle', sheets.addEntry)}
+            {action('Transfer', 'swap_horiz', sheets.transfer)}
           </View>
         </>
       }>

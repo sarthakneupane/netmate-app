@@ -1,6 +1,7 @@
 // Screen.tsx
 import { ReactNode } from 'react';
-import { RefreshControl, ScrollView, View } from 'react-native';
+import { RefreshControl, View } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { space, useTheme } from '@/theme';
 import { Text } from './Text';
@@ -22,13 +23,14 @@ export function Screen({ title, children, scroll = true, refreshing = false, onR
     return <View style={{ flex: 1, backgroundColor: c.background }}><View style={[pad, { flex: 1 }]}>{header}{children}</View></View>;
   }
   return (
-    <ScrollView
+    <KeyboardAwareScrollView
+      bottomOffset={space.xl}
       style={{ flex: 1, backgroundColor: c.background }}
       contentContainerStyle={[pad, { paddingBottom: space.xl * 2 }]}
       keyboardShouldPersistTaps="handled"
       refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={c.text} /> : undefined}>
       {header}
       {children}
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 }

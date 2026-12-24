@@ -1,24 +1,25 @@
 // (tabs)/transactions.tsx
 import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { FlatList, Pressable, RefreshControl, View } from 'react-native';
-import { Card } from '@/components/ui/Card';
+import { Pressable, ScrollView, View } from 'react-native';
+import { ActionButton } from '@/components/ui/ActionButton';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
-import { Icon } from '@/components/ui/Icon';
-import { Screen } from '@/components/ui/Screen';
+import { ExportHeader } from '@/components/ui/ExportHeader';
+import { SectionHeader } from '@/components/ui/SectionHeader';
+import { SheetScreen } from '@/components/ui/SheetScreen';
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States';
 import { Text } from '@/components/ui/Text';
-import { DonutChart } from '@/features/dashboard/charts';
 import { FilterSheet, Filters } from '@/features/transactions/FilterSheet';
 import { TransactionRow } from '@/features/transactions/TransactionRow';
+import { useEntrySheets } from '@/features/transactions/EntrySheets';
 import { api, ApiError } from '@/lib/api';
 import { money } from '@/lib/format';
 import { toast } from '@/lib/toast';
 import type { Options, TxList } from '@/lib/types';
 import { useApi } from '@/lib/useApi';
-import { space, useTheme } from '@/theme';
+import { radius, space, useTheme } from '@/theme';
 
-const query = (f: Filters, page: number) =>
+const query = (f: Filters, page?: number) =>
   Object.entries({ ...f, page })
     .filter(([, v]) => v !== undefined && v !== '')
     .map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`)
@@ -28,9 +29,11 @@ const loadOptions = () => api<Options>('/options');
 
 export default function Transactions() {
   const { c } = useTheme();
+  const sheets = useEntrySheets();
   const [filters, setFilters] = useState<Filters>({});
   const [pages, setPages] = useState(1);
   const [filtering, setFiltering] = useState(false);
+  const [filterRun, setFilterRun] = useState(0);
   const [failure, setFailure] = useState('');
   const [deleting, setDeleting] = useState<number | null>(null);
   const options = useApi(loadOptions);
@@ -58,59 +61,79 @@ export default function Transactions() {
 
   const active = Object.values(filters).filter(Boolean).length;
   const summary = list.data?.summary;
+  const category = options.data?.topics.find((t) => t.id === filters.topic)?.name;
+  const change = (next: Filters) => { setFilters(next); setPages(1); };
+  const openFilters = () => { setFilterRun((n) => n + 1); setFiltering(true); };
+
+  const pill = (label: string, selected: boolean, onPress: () => void) => (
+    <Pressable
+      key={label}
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      onPress={onPress}
+      style={{ paddingHorizontal: space.md, paddingVertical: space.xs + 2, borderRadius: radius.full, borderWidth: 1, borderColor: selected ? c.text : c.border, backgroundColor: selected ? c.text : c.card }}>
+      <Text variant="caption" color={selected ? c.background : c.secondary}>{label}</Text>
+    </Pressable>
+  );
 
   return (
-    <Screen
-      title="Activity"
-      scroll={false}
-      right={
-        <View style={{ flexDirection: 'row', gap: space.lg }}>
-          <Pressable accessibilityLabel="Add transaction" onPress={() => router.push('/transaction-form')}><Icon name="add_circle" color={c.text} /></Pressable>
-          <Pressable accessibilityLabel="Transfer funds" onPress={() => router.push('/transfer')}><Icon name="swap_horiz" color={c.text} /></Pressable>
-          <Pressable accessibilityLabel="Filters" onPress={() => setFiltering(true)}><Icon name="tune" color={active ? c.info : c.text} /></Pressable>
-        </View>
-      }>
-      {summary ? (
-        <Card style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-          {([['Income', summary.income, c.positive], ['Expense', summary.expense, c.negative], ['Net', summary.net, c.info]] as const).map(([label, value, color]) => (
-            <View key={label}>
-              <Text variant="caption" color={c.muted}>{label}</Text>
-              <Text variant="label" color={color}>{money(value)}</Text>
+    <>
+      <SheetScreen
+        refreshing={list.refreshing}
+        onRefresh={list.refresh}
+        onEndReached={() => { if (list.data?.meta.hasMore && list.data.meta.page === pages) setPages(pages + 1); }}
+        hero={
+          <>
+            <ExportHeader title="Transactions" subtitle="Record and review income & expenses" path={`/transactions/export?${query(filters)}`} file="transactions" />
+            <View style={{ gap: space.md }}>
+              <View style={{ gap: space.xs }}>
+                <Text variant="caption" color={c.secondary}>Net Balance{active ? ' (Filtered)' : ''}</Text>
+                <Text variant="display" adjustsFontSizeToFit numberOfLines={1}>{summary ? money(summary.net) : '—'}</Text>
+              </View>
+              <View style={{ flexDirection: 'row', gap: space.md }}>
+                {([['Total Income', summary?.income, c.positive], ['Total Expenses', summary?.expense, c.negative]] as const).map(([label, value, color]) => (
+                  <View key={label} style={{ flex: 1, gap: space.xs, paddingHorizontal: space.lg, paddingVertical: space.md, borderRadius: radius.lg, backgroundColor: c.sheet }}>
+                    <Text variant="caption" color={c.secondary}>{label}</Text>
+                    <Text variant="heading" color={color} adjustsFontSizeToFit numberOfLines={1}>{value === undefined ? '—' : money(value)}</Text>
+                  </View>
+                ))}
+              </View>
             </View>
-          ))}
-        </Card>
-      ) : null}
-      {failure ? <Text color={c.negative}>{failure}</Text> : null}
-      {!list.data ? (
-        list.loading ? <Loading /> : <ErrorState message={list.error?.message ?? ''} onRetry={list.refresh} />
-      ) : (
-        <FlatList
-          data={list.data.data}
-          keyExtractor={(row) => String(row.id)}
-          contentContainerStyle={{ gap: space.sm, paddingBottom: space.xl }}
-          ListHeaderComponent={list.data.categories.length ? (
-            <Card>
-              <Text variant="heading">By category</Text>
-              <DonutChart items={list.data.categories.map((x) => ({ name: x.name, y: x.total }))} />
-            </Card>
-          ) : undefined}
-          refreshControl={<RefreshControl refreshing={list.refreshing} onRefresh={list.refresh} tintColor={c.text} />}
-          onEndReached={() => { if (list.data?.meta.hasMore && list.data.meta.page === pages) setPages(pages + 1); }}
-          ListEmptyComponent={<EmptyState title="No transactions" hint={active ? 'Try clearing the filters.' : 'Add one with the + button at the top.'} />}
-          renderItem={({ item }) => (
-            <TransactionRow
-              row={item}
-              onOpen={() => router.push(`/transaction/${item.id}`)}
-              onEdit={() => router.push(`/transaction-form?id=${item.id}`)}
-              onDelete={() => setDeleting(item.id)}
-            />
-          )}
-        />
-      )}
+            <View style={{ flexDirection: 'row', gap: space.md }}>
+              <View style={{ flex: 1 }}><ActionButton title="Add Entry" icon="add_circle" onPress={sheets.addEntry} /></View>
+              <View style={{ flex: 1 }}><ActionButton title="Transfer" icon="swap_horiz" onPress={sheets.transfer} /></View>
+            </View>
+          </>
+        }>
+        <View style={{ gap: space.md }}>
+          <SectionHeader title="Transaction History" action="Filters" onPress={openFilters} />
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm }}>
+            {pill('All Types', !filters.type, () => change({ ...filters, type: undefined }))}
+            {pill('Income', filters.type === 'income', () => change({ ...filters, type: 'income' }))}
+            {pill('Expense', filters.type === 'expense', () => change({ ...filters, type: 'expense' }))}
+            {pill(category ?? 'All Categories', !!category, openFilters)}
+          </ScrollView>
+        </View>
+        {failure ? <Text color={c.negative}>{failure}</Text> : null}
+        {!list.data ? (
+          list.loading ? <Loading /> : <ErrorState message={list.error?.message ?? ''} onRetry={list.refresh} />
+        ) : (
+          <View style={{ gap: space.sm }}>
+            {list.data.data.length === 0 ? <EmptyState title="No transactions" hint={active ? 'Try clearing the filters.' : 'Record one with Add Entry.'} /> : null}
+            {list.data.data.map((item) => (
+              <TransactionRow
+                key={item.id}
+                row={item}
+                onOpen={() => router.push(`/transaction/${item.id}`)}
+                onEdit={() => router.push(`/transaction-form?id=${item.id}`)}
+                onDelete={() => setDeleting(item.id)}
+              />
+            ))}
+          </View>
+        )}
+      </SheetScreen>
       <ConfirmDialog visible={deleting !== null} title="Delete transaction?" message="The payment method balance will be adjusted." confirmLabel="Delete" onConfirm={remove} onCancel={() => setDeleting(null)} />
-      {filtering ? (
-        <FilterSheet initial={filters} topics={options.data?.topics ?? []} onClose={() => setFiltering(false)} onApply={(f) => { setFilters(f); setPages(1); }} />
-      ) : null}
-    </Screen>
+      <FilterSheet key={filterRun} visible={filtering} initial={filters} topics={options.data?.topics ?? []} onClose={() => setFiltering(false)} onApply={change} />
+    </>
   );
 }

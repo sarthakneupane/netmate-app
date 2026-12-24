@@ -1,17 +1,18 @@
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
 import { money } from '@/lib/format';
 import type { ExceededBudget } from '@/lib/types';
 import { useTheme } from '@/theme';
 
-export function BudgetWarningSheet({ budgets, onCancel, onProceed }: { budgets: ExceededBudget[] | null; onCancel: () => void; onProceed: () => void }) {
+/** Takes the form's place, so a sheet never has to open on top of another sheet. */
+export function BudgetWarning({ budgets, onCancel, onProceed }: { budgets: ExceededBudget[]; onCancel: () => void; onProceed: () => void }) {
   const { c } = useTheme();
   return (
-    <Sheet visible={!!budgets} onClose={onCancel} title="Budget limit exceeded">
+    <>
+      <Text variant="heading">Budget limit exceeded</Text>
       <Text color={c.secondary}>Recording this expense will put you over the budget below.</Text>
-      {budgets?.map((b) => (
+      {budgets.map((b) => (
         <Card key={b.period}>
           <Text variant="heading">{b.category} ({b.period})</Text>
           <Text variant="caption" color={c.muted}>{b.window}</Text>
@@ -20,7 +21,7 @@ export function BudgetWarningSheet({ budgets, onCancel, onProceed }: { budgets: 
         </Card>
       ))}
       <Button title="Save anyway" variant="danger" onPress={onProceed} />
-      <Button title="Cancel" variant="secondary" onPress={onCancel} />
-    </Sheet>
+      <Button title="Go back" variant="secondary" onPress={onCancel} />
+    </>
   );
 }

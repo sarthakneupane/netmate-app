@@ -7,6 +7,7 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { Screen } from '@/components/ui/Screen';
 import { ErrorState } from '@/components/ui/States';
 import { ToastHost } from '@/components/ui/ToastHost';
@@ -42,10 +43,12 @@ export default function RootLayout() {
   const { dark } = useTheme();
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <ThemeProvider value={dark ? DarkTheme : DefaultTheme}>
-        <AuthProvider><Routes /></AuthProvider>
-        <ToastHost />
-      </ThemeProvider>
+      <KeyboardProvider>
+        <ThemeProvider value={dark ? DarkTheme : DefaultTheme}>
+          <AuthProvider><Routes /></AuthProvider>
+          <ToastHost />
+        </ThemeProvider>
+      </KeyboardProvider>
     </GestureHandlerRootView>
   );
 }

@@ -1,6 +1,7 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { ApiError } from './api';
+import { onDataChanged } from './dataChanged';
 
 /**
  * Loads on focus and whenever `load` changes; the latest request wins.
@@ -25,7 +26,8 @@ export function useApi<T>(load: () => Promise<T>) {
     }
   }, [load]);
 
-  useFocusEffect(useCallback(() => { run(); }, [run]));
+  // Only the focused screen listens; the others reload when they are focused again.
+  useFocusEffect(useCallback(() => { run(); return onDataChanged(run); }, [run]));
 
   const refresh = useCallback(() => { setRefreshing(true); run(); }, [run]);
 

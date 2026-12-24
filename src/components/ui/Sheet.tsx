@@ -1,11 +1,14 @@
 import { BottomSheet, RNHostView } from '@expo/ui';
 import { ReactNode } from 'react';
-import { ScrollView, useWindowDimensions, View } from 'react-native';
+import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { space, useTheme } from '@/theme';
+import { radius, space, useTheme } from '@/theme';
+import { Icon } from './Icon';
 import { Text } from './Text';
 
-export function Sheet({ visible, onClose, title, children }: { visible: boolean; onClose: () => void; title: string; children: ReactNode }) {
+type Props = { visible: boolean; onClose: () => void; title: string; subtitle?: string; closable?: boolean; children: ReactNode };
+
+export function Sheet({ visible, onClose, title, subtitle, closable, children }: Props) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
@@ -18,7 +21,17 @@ export function Sheet({ visible, onClose, title, children }: { visible: boolean;
             keyboardShouldPersistTaps="handled"
             style={{ maxHeight: height * 0.75, flexGrow: 0 }}
             contentContainerStyle={{ padding: space.lg, gap: space.md, paddingBottom: space.lg + insets.bottom }}>
-            <Text variant="heading">{title}</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+              <View style={{ flex: 1 }}>
+                <Text variant="heading">{title}</Text>
+                {subtitle ? <Text variant="caption" color={c.muted}>{subtitle}</Text> : null}
+              </View>
+              {closable ? (
+                <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={{ width: 36, height: 36, borderRadius: radius.full, backgroundColor: c.elevated, alignItems: 'center', justifyContent: 'center' }}>
+                  <Icon name="close" color={c.text} size={20} />
+                </Pressable>
+              ) : null}
+            </View>
             {children}
           </ScrollView>
         </View>

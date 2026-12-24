@@ -9,6 +9,7 @@ const RULES: [RegExp, NonNullable<IconName>, Tone][] = [
   [/gift|donat/i, 'redeem', 'purple'],
   [/food|restaurant|lunch|dinner|snack/i, 'restaurant', 'warning'],
   [/grocer|shopping|cloth/i, 'shopping_bag', 'purple'],
+  [/\bipo\b|\bshares?\b/i, 'candlestick_chart', 'danger'],
   [/salary|wage|payout|bonus/i, 'account_balance_wallet', 'success'],
   [/bill|utilit|electric|water|internet|phone|recharge/i, 'receipt_long', 'success'],
   [/health|medic|hospital/i, 'medical_services', 'danger'],
