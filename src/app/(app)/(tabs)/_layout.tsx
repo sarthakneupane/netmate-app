@@ -54,6 +54,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="analytics" />
       <Tabs.Screen name="transactions" />
       <Tabs.Screen name="wallets" />
+      <Tabs.Screen name="stocks" />
       <Tabs.Screen name="debts" />
       <Tabs.Screen name="goals" />
       <Tabs.Screen name="profile" />

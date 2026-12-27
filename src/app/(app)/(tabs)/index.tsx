@@ -61,7 +61,7 @@ export default function Home() {
           </View>
           {error ? <Text color={c.negative}>{error.message}</Text> : null}
           <View style={{ gap: space.xs }}>
-            <Text variant="caption" color={c.secondary}>Total net worth</Text>
+            <Text variant="caption" color={c.secondary}>Total net worth (estimate)</Text>
             <Text variant="display" adjustsFontSizeToFit numberOfLines={1}>{money(data.netWorth)}</Text>
           </View>
           <View style={{ gap: space.sm }}>

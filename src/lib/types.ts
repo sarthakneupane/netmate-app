@@ -38,7 +38,17 @@ export type Analytics = {
   expenseByCategory: { name: string; y: number }[];
   netWorth: { accounts: number; stocks: number; netDebt: number; total: number };
   debtSummary: { receivable: number; payable: number; net: number };
-  stockSummary: { invested: number; holdings: { stock_name: string; quantity: number | string }[] };
+  stockSummary: { invested: number; value: number; holdings: { stock_name: string; quantity: number; value: number; current_price: number | null }[] };
+};
+export type Stock = {
+  stock_id: number; stock_name: string; current_holding: number; total_quantity: number; total_sold_quantity: number;
+  avg_buy_price: number; avg_sell_price: number; total_invested: number; total_sold_amount: number;
+  realized_profit: number; has_sold: boolean;
+  current_price: number | null; price_updated_at: string | null; current_value: number;
+};
+export type Stocks = {
+  data: Stock[];
+  summary: { total_invested: number; total_sold: number; current_investment: number; current_value: number; net_profit: number };
 };
 export type Wallet = Method & { details: string | null };
 export type Wallets = { methods: Wallet[]; available: { id: number; name: string; type: Method['type'] }[] };

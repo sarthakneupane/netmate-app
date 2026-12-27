@@ -200,11 +200,11 @@ export default function AnalyticsScreen() {
 
       <View style={card}>
         <View style={line}>
-          {title('Net Worth', 'Current snapshot, all accounts')}
+          {title('Net Worth (estimate)', 'Current snapshot, all accounts')}
           <Text variant="subheading">{money(data.netWorth.total)}</Text>
         </View>
         <View style={{ gap: space.sm, paddingTop: space.sm, borderTopWidth: 1, borderColor: c.border }}>
-          {([['Accounts', data.netWorth.accounts], ['Stocks (at cost)', data.netWorth.stocks], ['Net debt', data.netWorth.netDebt]] as const).map(([label, value]) => (
+          {([['Accounts', data.netWorth.accounts], ['Stocks (estimate)', data.netWorth.stocks], ['Net debt', data.netWorth.netDebt]] as const).map(([label, value]) => (
             <View key={label} style={line}>
               <Text color={c.secondary}>{label}</Text>
               <Text variant="label" color={value < 0 ? c.negative : c.text}>{money(value)}</Text>
@@ -226,14 +226,14 @@ export default function AnalyticsScreen() {
       {data.stockSummary.holdings.length ? (
         <View style={card}>
           <View style={line}>
-            {title('Stock Portfolio', 'Net invested capital')}
-            <Text variant="heading">{money(data.stockSummary.invested)}</Text>
+            {title('Stock Portfolio', `Cost of held shares ${money(data.stockSummary.invested)}`)}
+            <Text variant="heading">{money(data.stockSummary.value)} (estimate)</Text>
           </View>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, paddingTop: space.sm, borderTopWidth: 1, borderColor: c.border }}>
             {data.stockSummary.holdings.map((h) => (
               <View key={h.stock_name} style={[line, { flexGrow: 1, flexBasis: '45%', paddingHorizontal: space.md, paddingVertical: space.xs, borderRadius: radius.sm, backgroundColor: c.sheet }]}>
                 <Text variant="mono">{h.stock_name}</Text>
-                <Text variant="caption" color={c.secondary}>{Number(h.quantity)} units</Text>
+                <Text variant="caption" color={c.secondary}>{h.quantity} units</Text>
               </View>
             ))}
           </View>

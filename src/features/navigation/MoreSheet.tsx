@@ -43,6 +43,7 @@ export function MoreSheet({ onClose }: { onClose: () => void }) {
     <Sheet visible onClose={onClose} title={user?.name ?? 'More'}>
       <Text variant="caption" color={c.muted} style={{ marginTop: -space.sm }}>{user?.email}</Text>
       <View>
+        {row('Stocks', 'candlestick_chart', () => { onClose(); router.navigate('/stocks'); })}
         {row('Debts', 'handshake', () => { onClose(); router.navigate('/debts'); })}
         {row('Goals & Budgets', 'track_changes', () => { onClose(); router.navigate('/goals'); })}
         {row('Profile', 'person', () => { onClose(); router.navigate('/profile'); })}

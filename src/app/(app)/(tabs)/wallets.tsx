@@ -1,12 +1,15 @@
-import { View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, View } from 'react-native';
 import { ActionButton } from '@/components/ui/ActionButton';
 import { ExportHeader } from '@/components/ui/ExportHeader';
 import { Icon, IconName } from '@/components/ui/Icon';
 import { Screen } from '@/components/ui/Screen';
+import { Sheet } from '@/components/ui/Sheet';
 import { SheetScreen } from '@/components/ui/SheetScreen';
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States';
 import { Text } from '@/components/ui/Text';
 import { useEntrySheets } from '@/features/transactions/EntrySheets';
+import { EditMethodForm } from '@/features/wallets/EditMethodForm';
 import { api } from '@/lib/api';
 import { money } from '@/lib/format';
 import type { Wallet, Wallets as WalletData } from '@/lib/types';
@@ -33,6 +36,9 @@ export default function Wallets() {
   const { c } = useTheme();
   const sheets = useEntrySheets();
   const { data, error, loading, refreshing, refresh } = useApi(loadWallets);
+  // The account stays after closing so the sheet keeps its content while it slides away.
+  const [editing, setEditing] = useState<{ method: Wallet; open: boolean } | null>(null);
+  const close = () => setEditing((e) => e && { ...e, open: false });
 
   if (!data) {
     return <Screen title="Payment Methods">{loading ? <Loading /> : <ErrorState message={error?.message ?? ''} onRetry={refresh} />}</Screen>;
@@ -40,6 +46,7 @@ export default function Wallets() {
   const sum = (type?: Wallet['type']) => data.methods.reduce((total, m) => total + (!type || m.type === type ? m.balance : 0), 0);
 
   return (
+    <>
     <SheetScreen
       refreshing={refreshing}
       onRefresh={refresh}
@@ -75,7 +82,7 @@ export default function Wallets() {
           const look = LOOK[m.type];
           const tone = c.tones[look.tone];
           return (
-            <View key={m.id} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.md, borderWidth: 1, borderRadius: radius.lg, borderColor: c.border, backgroundColor: c.card }}>
+            <Pressable key={m.id} accessibilityRole="button" accessibilityLabel={`Edit ${m.name}`} onPress={() => setEditing({ method: m, open: true })} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.md, borderWidth: 1, borderRadius: radius.lg, borderColor: c.border, backgroundColor: c.card }}>
               <View style={{ width: 40, height: 40, borderRadius: radius.full, backgroundColor: tone.bg, alignItems: 'center', justifyContent: 'center' }}>
                 <Icon name={look.icon} color={tone.fg} />
               </View>
@@ -84,10 +91,15 @@ export default function Wallets() {
                 <Text variant="caption" color={c.secondary} numberOfLines={1}>{caption(m)}</Text>
               </View>
               <Text variant="heading">{money(m.balance)}</Text>
-            </View>
+              <Icon name="edit" color={c.muted} size={18} />
+            </Pressable>
           );
         })}
       </View>
     </SheetScreen>
+    <Sheet visible={!!editing?.open} onClose={close} closable title={`Edit ${editing?.method.name ?? ''}`}>
+      {editing ? <EditMethodForm key={editing.method.id} method={editing.method} onDone={close} /> : null}
+    </Sheet>
+    </>
   );
 }
