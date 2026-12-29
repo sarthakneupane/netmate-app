@@ -31,3 +31,16 @@ export function arcs(values: number[]) {
       })
     : [];
 }
+
+/** Which of `count` evenly spaced points is closest to `x` on a line `width` wide. */
+export function nearestIndex(x: number, width: number, count: number): number {
+  if (count < 2 || width <= 0) return 0;
+  return Math.min(count - 1, Math.max(0, Math.round((x / width) * (count - 1))));
+}
+
+/** The arc under a point given from the ring's centre; arcs run clockwise from the top. */
+export function sliceAt(x: number, y: number, parts: { start: number; length: number }[]): number | null {
+  const turn = (Math.atan2(x, -y) / (2 * Math.PI) + 1) % 1;
+  const i = parts.findIndex((a) => turn >= a.start && turn < a.start + a.length);
+  return i < 0 ? null : i;
+}

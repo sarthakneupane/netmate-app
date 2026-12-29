@@ -158,7 +158,7 @@ export default function AnalyticsScreen() {
           {legend('Expense', c.negative)}
         </View>
         {data.trend.labels.length ? (
-          <AreaChart labels={data.trend.labels} series={[{ values: data.trend.income, color: c.positive }, { values: data.trend.expense, color: c.negative }]} />
+          <AreaChart labels={data.trend.labels} series={[{ name: 'Income', values: data.trend.income, color: c.positive }, { name: 'Expense', values: data.trend.expense, color: c.negative }]} />
         ) : <Text color={c.muted}>Nothing recorded in this period.</Text>}
       </View>
 
@@ -170,7 +170,7 @@ export default function AnalyticsScreen() {
               <Text variant="caption" color={c.tones.info.fg}>{saved >= 0 ? '+' : ''}{money(saved)}</Text>
             </View>
           </View>
-          <AreaChart height={88} labels={data.trend.labels} series={[{ values: data.trend.cumulative, color: c.tones.info.solid }]} />
+          <AreaChart height={88} labels={data.trend.labels} series={[{ name: 'Saved so far', values: data.trend.cumulative, color: c.tones.info.solid }]} />
         </View>
       ) : null}
 
