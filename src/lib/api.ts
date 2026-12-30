@@ -21,7 +21,9 @@ export class ApiError extends Error {
 
 async function request(path: string, opts: { method?: string; body?: unknown }, accept: string) {
   const headers: Record<string, string> = { Accept: accept };
-  if (opts.body) headers['Content-Type'] = 'application/json';
+  // A form sets its own type, with the boundary in it.
+  const form = opts.body instanceof FormData;
+  if (opts.body && !form) headers['Content-Type'] = 'application/json';
   if (token) headers.Authorization = `Bearer ${token}`;
   if (Platform.OS !== 'web') headers['User-Agent'] = `NetMate/1.0 (${Platform.OS === 'android' ? 'Android' : 'iPhone'})`;
 
@@ -29,7 +31,7 @@ async function request(path: string, opts: { method?: string; body?: unknown }, 
     return await fetch(BASE + path, {
       method: opts.method ?? 'GET',
       headers,
-      body: opts.body ? JSON.stringify(opts.body) : undefined,
+      body: form ? (opts.body as FormData) : opts.body ? JSON.stringify(opts.body) : undefined,
     });
   } catch {
     throw new ApiError(0, 'Cannot reach the server. Check your connection and try again.');

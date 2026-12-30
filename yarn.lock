@@ -3859,13 +3859,18 @@ expo-application@~58.1.2:
   resolved "https://registry.npmjs.org/expo-application/-/expo-application-58.1.2.tgz"
   integrity sha512-WYFdNHGaxe/j69oYREhK0cKsKYszuIuz399WXYCP+M1grfO+FCWB/RbuMgaXJsLWlzqhNjA/zLgfJ+33FwrQvw==
 
-expo-asset@~58.0.21:
+expo-asset@*, expo-asset@~58.0.21:
   version "58.0.21"
   resolved "https://registry.npmjs.org/expo-asset/-/expo-asset-58.0.21.tgz"
   integrity sha512-qaJmuTtswggXdBQfiUdpxrVGM7l+tH8iEDHwVDMuxyCF/kAau8sUGVuWrDKYNW4yAx7Z8ncgsT8s27pXjRH5GA==
   dependencies:
     "@expo/image-utils" "^0.12.7"
     expo-constants "~58.0.16"
+
+expo-audio@~58.0.12:
+  version "58.0.12"
+  resolved "https://registry.npmjs.org/expo-audio/-/expo-audio-58.0.12.tgz"
+  integrity sha512-PNVqGyxZET+hSQ/JfX29VPzdj+W5qo7zRSQabN4T/0+EmnnMvyPf5u6FbaGWQuerXKMvKIy7RwSc13ldaye1RA==
 
 expo-build-properties@~58.0.12:
   version "58.0.12"

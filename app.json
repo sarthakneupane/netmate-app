@@ -50,6 +50,14 @@
         {
           "faceIDPermission": "Allow NetMate to use Face ID to unlock the app."
         }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Allow NetMate to use the microphone to hear what you say to the assistant.",
+          "enableBackgroundPlayback": false,
+          "enableBackgroundRecording": false
+        }
       ]
     ],
     "experiments": {

@@ -4,6 +4,7 @@ import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, IconName } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
+import { Launcher } from '@/features/assistant/Launcher';
 import { MoreSheet } from '@/features/navigation/MoreSheet';
 import { radius, useTheme } from '@/theme';
 
@@ -48,16 +49,21 @@ function Dock({ state, navigateToTab }: BottomTabBarProps) {
 }
 
 export default function TabsLayout() {
+  const insets = useSafeAreaInsets();
   return (
-    <Tabs screenOptions={{ headerShown: false }} tabBar={(props) => <Dock {...props} />}>
-      <Tabs.Screen name="index" />
-      <Tabs.Screen name="analytics" />
-      <Tabs.Screen name="transactions" />
-      <Tabs.Screen name="wallets" />
-      <Tabs.Screen name="stocks" />
-      <Tabs.Screen name="debts" />
-      <Tabs.Screen name="goals" />
-      <Tabs.Screen name="profile" />
-    </Tabs>
+    <View style={{ flex: 1 }}>
+      <Tabs screenOptions={{ headerShown: false }} tabBar={(props) => <Dock {...props} />}>
+        <Tabs.Screen name="index" />
+        <Tabs.Screen name="analytics" />
+        <Tabs.Screen name="transactions" />
+        <Tabs.Screen name="wallets" />
+        <Tabs.Screen name="stocks" />
+        <Tabs.Screen name="debts" />
+        <Tabs.Screen name="goals" />
+        <Tabs.Screen name="profile" />
+      </Tabs>
+      {/* Just above the tab bar. */}
+      <Launcher bottom={insets.bottom + 80} />
+    </View>
   );
 }

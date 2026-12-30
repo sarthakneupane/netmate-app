@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Icon, IconName } from '@/components/ui/Icon';
@@ -7,6 +7,8 @@ import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
 import { Toggle } from '@/components/ui/Toggle';
 import { useAuth } from '@/features/auth/AuthContext';
+import type { Preferences } from '@/features/assistant/types';
+import { api } from '@/lib/api';
 import { space, useTheme } from '@/theme';
 import { setScheme } from '@/theme/preference';
 
@@ -14,6 +16,10 @@ export function MoreSheet({ onClose }: { onClose: () => void }) {
   const { user, logout, fingerprint } = useAuth();
   const { c, dark } = useTheme();
   const [confirming, setConfirming] = useState(false);
+  const [assistant, setAssistant] = useState(false);
+  useEffect(() => {
+    api<Preferences>('/ai/preferences').then((p) => setAssistant(p.allowed)).catch(() => {});
+  }, []);
 
   const row = (label: string, icon: NonNullable<IconName>, onPress: () => void, color = c.text) => (
     <Pressable
@@ -43,6 +49,7 @@ export function MoreSheet({ onClose }: { onClose: () => void }) {
     <Sheet visible onClose={onClose} title={user?.name ?? 'More'}>
       <Text variant="caption" color={c.muted} style={{ marginTop: -space.sm }}>{user?.email}</Text>
       <View>
+        {assistant ? row('Assistant', 'chat', () => { onClose(); router.navigate('/assistant'); }) : null}
         {row('Stocks', 'candlestick_chart', () => { onClose(); router.navigate('/stocks'); })}
         {row('Debts', 'handshake', () => { onClose(); router.navigate('/debts'); })}
         {row('Goals & Budgets', 'track_changes', () => { onClose(); router.navigate('/goals'); })}

@@ -32,3 +32,12 @@ it('reports a network failure as status 0', async () => {
   globalThis.fetch = jest.fn().mockRejectedValue(new TypeError('offline')) as any;
   await expect(api('/x')).rejects.toMatchObject({ status: 0 });
 });
+
+it('sends a form as it is, for uploads', async () => {
+  globalThis.fetch = reply(200, {}) as any;
+  const form = new FormData();
+  await api('/x', { method: 'POST', body: form });
+  const [, init] = (globalThis.fetch as jest.Mock).mock.calls[0];
+  expect(init.body).toBe(form);
+  expect(init.headers['Content-Type']).toBeUndefined();
+});
