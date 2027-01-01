@@ -35,3 +35,14 @@ export const resetsIn = (usage: Usage, now = Date.now()) => {
   const minutes = Math.max(0, Math.ceil((Date.parse(usage.resets_at) - now) / 60000));
   return `Resets in ${minutes >= 60 ? `${Math.floor(minutes / 60)} hr ${minutes % 60} min` : `${minutes} min`}`;
 };
+
+export const messagesLeft = ({ messages: { used, limit } }: Usage) => (limit ? `${used}/${limit}` : String(used));
+
+/** The chips above the box. One that is not sent only starts the sentence. */
+export const SUGGESTIONS = [
+  { label: 'This month', text: 'How much did I spend this month?', send: true },
+  { label: 'My balance', text: 'How much money do I have?', send: true },
+  { label: 'Budgets', text: 'How are my budgets?', send: true },
+  { label: 'Compare months', text: 'Compare my spending with last month', send: true },
+  { label: 'Add expense', text: 'I spent ', send: false },
+];

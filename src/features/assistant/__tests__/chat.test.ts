@@ -1,4 +1,4 @@
-import { clientId, conversationParam, fullPage, meters, replaceAction, resetsIn, retryId, withdrawsCard } from '../chat';
+import { clientId, conversationParam, fullPage, meters, replaceAction, messagesLeft, resetsIn, retryId, SUGGESTIONS, withdrawsCard } from '../chat';
 import type { Message } from '../types';
 
 const card = (id: number, status: 'pending' | 'executed' = 'pending') =>
@@ -48,4 +48,15 @@ it('shows usage as used of allowed, with when it resets', () => {
   expect(resetsIn(usage, now)).toBe('Resets in 12 hr 15 min');
   expect(resetsIn({ ...usage, resets_at: '2026-12-30T06:20:00+00:00' }, now)).toBe('Resets in 20 min');
   expect(meters({ ...usage, messages: { used: 3, limit: null } })[0].percent).toBeNull();
+});
+
+it('counts messages against the allowance for the pill at the top', () => {
+  const usage = { messages: { used: 6, limit: 75 }, tokens: { used: 0, limit: null }, resets_at: '2026-12-30T18:15:00+00:00' };
+  expect(messagesLeft(usage)).toBe('6/75');
+  expect(messagesLeft({ ...usage, messages: { used: 6, limit: null } })).toBe('6');
+});
+
+it('only starts the sentence for a new expense, and sends the questions', () => {
+  expect(SUGGESTIONS.filter((s) => !s.send).map((s) => s.text)).toEqual(['I spent ']);
+  expect(SUGGESTIONS.filter((s) => s.send)).toHaveLength(4);
 });

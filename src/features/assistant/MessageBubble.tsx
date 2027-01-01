@@ -1,9 +1,15 @@
 import { View } from 'react-native';
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
 import { radius, space, useTheme } from '@/theme';
+import { useLook } from './look';
 import type { Message, Row } from './types';
+
+/** A card of figures, see-through so the backdrop carries on behind it. */
+function Card({ children }: { children: React.ReactNode }) {
+  const look = useLook();
+  return <View style={{ backgroundColor: look.surface, borderColor: look.border, borderWidth: 1, borderRadius: radius.lg, padding: space.lg, gap: space.sm }}>{children}</View>;
+}
 
 const STATUS = { pending: 'Waiting for you', executed: 'Done', rejected: 'Cancelled', expired: 'Expired' };
 
@@ -27,12 +33,13 @@ function Rows({ rows }: { rows: Row[] }) {
 
 export function MessageBubble({ message, deciding, onDecide }: { message: Message; deciding: boolean; onDecide: (verb: 'confirm' | 'reject') => void }) {
   const { c } = useTheme();
+  const look = useLook();
   const mine = message.role === 'user';
   const { card, action } = message;
   return (
     <View style={{ gap: space.sm }}>
-      <View style={{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '85%', backgroundColor: mine ? c.text : c.elevated, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm }}>
-        <Text color={mine ? c.background : c.text} selectable>{message.content}</Text>
+      <View style={{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '85%', backgroundColor: mine ? look.blue : look.surface, borderRadius: radius.lg, paddingHorizontal: space.lg, paddingVertical: space.md }}>
+        <Text color={mine ? '#ffffff' : c.text} selectable>{message.content}</Text>
       </View>
       {card ? (
         <Card>

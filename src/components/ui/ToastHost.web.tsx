@@ -16,7 +16,7 @@ export function ToastHost() {
   }, [message]);
   if (!message) return null;
   return (
-    <View accessibilityRole="alert" pointerEvents="none" style={{ position: 'absolute', left: space.lg, right: space.lg, bottom: 88, padding: space.md, borderRadius: radius.sm, backgroundColor: c.text }}>
+    <View accessibilityRole="alert" pointerEvents="none" style={{ position: 'absolute', left: space.lg, right: space.lg, bottom: 104, padding: space.md, borderRadius: radius.sm, backgroundColor: c.text }}>
       <Text color={c.background}>{message}</Text>
     </View>
   );

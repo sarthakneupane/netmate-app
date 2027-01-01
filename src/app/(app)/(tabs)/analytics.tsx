@@ -11,6 +11,7 @@ import { Sheet } from '@/components/ui/Sheet';
 import { SheetScreen } from '@/components/ui/SheetScreen';
 import { ErrorState, Loading } from '@/components/ui/States';
 import { Text } from '@/components/ui/Text';
+import { Extras } from '@/features/analytics/Extras';
 import { Period, periodRange } from '@/features/analytics/period';
 import { Slice, SpendingRing } from '@/features/analytics/SpendingRing';
 import { categoryStyle, distinctTones } from '@/features/categories';
@@ -256,6 +257,8 @@ export default function AnalyticsScreen() {
           ))}
         </View>
       ) : null}
+
+      <Extras data={data} />
     </SheetScreen>
   );
 }

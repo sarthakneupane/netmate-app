@@ -10,7 +10,7 @@ export function ToastHost() {
   const insets = useSafeAreaInsets();
   useEffect(() => onToast((message) => { snackbar.current?.showSnackbar({ message, duration: 'short' }); }), []);
   return (
-    <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: insets.bottom + 88 }}>
+    <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: insets.bottom + 104 }}>
       <UiHost><SnackbarHost ref={snackbar} /></UiHost>
     </View>
   );

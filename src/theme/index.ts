@@ -6,7 +6,7 @@ const light = {
   input: '#ffffff', border: '#e5e7eb',
   text: '#141416', secondary: '#5f6673', muted: '#6b7280',
   accent: '#5141dc', positive: '#15803d', negative: '#b91c1c', info: '#1d4ed8', warning: '#b45309',
-  dock: '#141416', dockActive: '#2c2c31',
+  dock: '#18181b',
   tones: {
     warning: { bg: '#fef3c7', fg: '#78350f', solid: '#d97706' },
     info: { bg: '#dbeafe', fg: '#1e3a8a', solid: '#2563eb' },
@@ -21,7 +21,7 @@ const dark: typeof light = {
   input: '#1c1b1b', border: '#383739',
   text: '#e5e2e1', secondary: '#c8c6ca', muted: '#919095',
   accent: '#c5c0ff', positive: '#4ade80', negative: '#ffb4ab', info: '#93c5fd', warning: '#fbbf24',
-  dock: '#0c0c0e', dockActive: '#2c2c31',
+  dock: '#2c2c31',
   tones: {
     warning: { bg: '#3f2f0b', fg: '#fde68a', solid: '#f59e0b' },
     info: { bg: '#172a4d', fg: '#bfdbfe', solid: '#3b82f6' },

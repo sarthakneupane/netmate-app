@@ -1,69 +1,47 @@
-import { BottomTabBarProps, Tabs } from 'expo-router/js-tabs';
+import { useFocusEffect } from 'expo-router';
+import { Tabs } from 'expo-router/js-tabs';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Icon, IconName } from '@/components/ui/Icon';
-import { Text } from '@/components/ui/Text';
-import { Launcher } from '@/features/assistant/Launcher';
-import { MoreSheet } from '@/features/navigation/MoreSheet';
-import { radius, useTheme } from '@/theme';
+import { Easing, View } from 'react-native';
+import { AssistantPopup } from '@/features/assistant/Popup';
+import { useChat } from '@/features/assistant/useChat';
+import { Dock } from '@/features/navigation/Dock';
+import { useTheme } from '@/theme';
 
-const TABS: Record<string, { label: string; icon: NonNullable<IconName> }> = {
-  index: { label: 'Home', icon: 'home' },
-  analytics: { label: 'Analytics', icon: 'donut_large' },
-  transactions: { label: 'Activity', icon: 'receipt_long' },
-  wallets: { label: 'Wallets', icon: 'account_balance_wallet' },
-};
+// Long enough to be followed by eye, and it settles gently instead of stopping short.
+const SLIDE = { animation: 'timing', config: { duration: 280, easing: Easing.out(Easing.cubic) } } as const;
 
-function DockItem({ label, icon, active, onPress }: { label: string; icon: NonNullable<IconName>; active: boolean; onPress: () => void }) {
-  const { c } = useTheme();
-  const color = active ? '#ffffff' : '#9ca3af';
-  return (
-    <Pressable
-      accessibilityRole="tab"
-      accessibilityState={{ selected: active }}
-      onPress={onPress}
-      style={({ pressed }) => ({ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, minHeight: 52, opacity: pressed ? 0.6 : 1 })}>
-      <View style={{ paddingHorizontal: 16, paddingVertical: 3, borderRadius: radius.full, backgroundColor: active ? c.dockActive : 'transparent' }}>
-        <Icon name={icon} color={color} />
-      </View>
-      <Text variant="caption" color={color}>{label}</Text>
-    </Pressable>
-  );
-}
-
-function Dock({ state, navigateToTab }: BottomTabBarProps) {
-  const { c } = useTheme();
-  const insets = useSafeAreaInsets();
-  const [more, setMore] = useState(false);
-  return (
-    <View style={{ flexDirection: 'row', backgroundColor: c.dock, paddingHorizontal: 8, paddingTop: 8, paddingBottom: 8 + insets.bottom }}>
-      {state.routes.map((route, i) => TABS[route.name] ? (
-        <DockItem key={route.key} {...TABS[route.name]} active={!more && state.index === i} onPress={() => navigateToTab(route.key)} />
-      ) : null)}
-      {/* Screens reached from More have no tab of their own. */}
-      <DockItem label="More" icon="more_horiz" active={more || !TABS[state.routes[state.index].name]} onPress={() => setMore(true)} />
-      {more ? <MoreSheet onClose={() => setMore(false)} /> : null}
-    </View>
-  );
-}
+// The bar's own screens are built up front, so the first switch to one does not stutter while it is made.
+const READY = { lazy: false } as const;
 
 export default function TabsLayout() {
-  const insets = useSafeAreaInsets();
+  const { c } = useTheme();
+  const chat = useChat();
+  const [asking, setAsking] = useState(false);
+
+  // Read again on coming back, as the assistant may have been switched off meanwhile.
+  useFocusEffect(chat.loadPreferences);
+  const canAsk = Boolean(chat.preferences?.allowed && chat.preferences.enabled);
+
+  const ask = () => {
+    setAsking(true);
+    chat.refresh();
+  };
+
   return (
     <View style={{ flex: 1 }}>
-      <Tabs screenOptions={{ headerShown: false }} tabBar={(props) => <Dock {...props} />}>
-        <Tabs.Screen name="index" />
-        <Tabs.Screen name="analytics" />
+      <Tabs
+        // The new screen slides in from the side its tab is on.
+        screenOptions={{ headerShown: false, animation: 'shift', transitionSpec: SLIDE, sceneStyle: { backgroundColor: c.background } }} tabBar={(props) => <Dock {...props} onAssistant={canAsk ? ask : undefined} />}>
+        <Tabs.Screen name="index" options={READY} />
+        <Tabs.Screen name="analytics" options={READY} />
         <Tabs.Screen name="transactions" />
-        <Tabs.Screen name="wallets" />
+        <Tabs.Screen name="wallets" options={READY} />
         <Tabs.Screen name="stocks" />
         <Tabs.Screen name="debts" />
         <Tabs.Screen name="goals" />
         <Tabs.Screen name="profile" />
       </Tabs>
-      {/* Just above the tab bar. */}
-      <Launcher bottom={insets.bottom + 80} />
+      {canAsk ? <AssistantPopup chat={chat} shown={asking} onClose={() => setAsking(false)} /> : null}
     </View>
   );
 }

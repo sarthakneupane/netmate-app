@@ -10,7 +10,7 @@ import { arcs, nearestIndex, points, smoothPath } from './scale';
 const PAD = 6;
 
 /** Tap anywhere on the chart to read the figures at that point; tap the same point again to hide them. */
-export function AreaChart({ labels, series, height = 110 }: { labels: string[]; series: { name: string; values: number[]; color: string }[]; height?: number }) {
+export function AreaChart({ labels, series, height = 110, format = money }: { labels: string[]; series: { name: string; values: number[]; color: string }[]; height?: number; format?: (value: number) => string }) {
   const { c } = useTheme();
   const [width, setWidth] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
@@ -34,7 +34,7 @@ export function AreaChart({ labels, series, height = 110 }: { labels: string[]; 
         {at === null ? <Text variant="caption" color={c.muted}>Tap the chart to see figures</Text> : (
           <>
             <Text variant="mono" color={c.secondary}>{labels[at]}</Text>
-            {marks.map((m) => <Text key={m.name} variant="caption" color={m.color}>{m.name} {money(m.value)}</Text>)}
+            {marks.map((m) => <Text key={m.name} variant="caption" color={m.color}>{m.name} {format(m.value)}</Text>)}
           </>
         )}
       </View>

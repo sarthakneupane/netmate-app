@@ -30,11 +30,36 @@ export type ExceededBudget = {
   category: string; period: string; window: string; limit: number; spent: number;
   amount: number; total_after: number; over_by: number;
 };
+export type LoanScope = {
+  summary: {
+    lent: number; borrowed: number; repaidLent: number; repaidBorrowed: number; outstandingLent: number; outstandingBorrowed: number;
+    badDebt: number; percentRepaid: number; overdueAmount: number; overdueCount: number;
+  };
+  timeline: { received: number[]; paid: number[] };
+  loans: { id: number }[];
+};
 export type Analytics = {
   range: { start: string; end: string; days: number; allTime: boolean };
   summary: { totalIncome: number; totalExpense: number; netSavings: number; savingsRate: number; avgDailyExpense: number };
   comparison: { income: number | null; expense: number | null; netSavings: number | null };
-  trend: { labels: string[]; income: number[]; expense: number[]; cumulative: number[] };
+  trend: { labels: string[]; income: number[]; expense: number[]; cumulative: number[]; savingsRate: (number | null)[] };
+  incomeByCategory: { name: string; y: number }[];
+  weekday: { labels: string[]; data: number[] };
+  dayOfMonth: { labels: number[]; data: number[] };
+  cashFlow: { name: string; y: number }[];
+  paymentMethodDistribution: { name: string; y: number }[];
+  budgets: Budget[];
+  savingsGoals: SavingGoal[];
+  insights: {
+    investmentTotal: number; avgExpenseTransaction: number; noSpendDays: number; transactionCount: number;
+    largestIncome: { description: string; date: string; amount: number } | null;
+    highestDay: { date: string; amount: number } | null;
+    lowestDay: { date: string; amount: number } | null;
+    largestExpenses: { description: string; topic: string; date: string; amount: number }[];
+    categoryMovers: { name: string; current: number; previous: number; change: number }[];
+    paymentMethodUsage: { name: string; y: number }[];
+  };
+  loans: { labels: string[]; overall: LoanScope; parties: ({ name: string } & LoanScope)[] };
   expenseByCategory: { name: string; y: number }[];
   netWorth: { accounts: number; stocks: number; netDebt: number; total: number };
   debtSummary: { receivable: number; payable: number; net: number };
